@@ -775,7 +775,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
       <a href="#tracker" data-go="news">News</a>
       <a href="https://228thblackskulls.github.io/">228th Main</a>
     </nav>
-    <span class="nav-ctas"><button class="btn ghost acct-btn" type="button" id="signOutNav" hidden>Sign out</button><a class="btn" href="#tracker" id="navCta">Open my log</a></span>
+    <span class="nav-ctas"><button class="btn ghost acct-btn" type="button" id="signOutNav" hidden>Sign out</button><a class="btn" href="#tracker" id="navCta" data-wipe="The Watch Log">Open my log</a></span>
     <button class="mtog" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><i><b></b></i></button>
   </div>
 </header>
@@ -803,7 +803,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
       <h1><span class="num">228th</span>Anime Tracker</h1>
       <p class="lede">Everything you've watched, rated season by season. Dub or sub, finished or still airing, scored for fan service, romance, comedy and more, with news for the shows on your list.</p>
       <div class="cta">
-        <a class="btn" href="#tracker" id="heroCta">Open my log</a>
+        <a class="btn" href="#tracker" id="heroCta" data-wipe="The Watch Log">Open my log</a>
         <a class="btn ghost" href="#creed">How it works</a>
       </div>
     </div>
@@ -1194,7 +1194,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
     })(t0);
   }
   function labelFor(a,target){
-    var t=(a._orig||a.textContent||'').replace(/\s+/g,' ').trim();
+    var t=(a.dataset.wipe||a._orig||a.textContent||'').replace(/\s+/g,' ').trim();
     if(a.classList.contains('brand')||!t){var h=target&&target.querySelector('h1,h2');t=h?(h.innerText||h.textContent).replace(/\s+/g,' ').trim():'228th Anime Tracker';}
     return t.toUpperCase();
   }

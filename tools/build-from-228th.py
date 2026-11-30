@@ -44,7 +44,7 @@ nav = re.sub(r'<nav class="links" aria-label="Main">.*?</nav>', '''<nav class="l
       <a href="#tracker" data-go="news">News</a>
       <a href="https://228thblackskulls.github.io/">228th Main</a>
     </nav>''', nav, flags=re.S)
-nav = re.sub(r'<span class="nav-ctas">.*?</span>\s*\n', '<span class="nav-ctas"><button class="btn ghost acct-btn" type="button" id="signOutNav" hidden>Sign out</button><a class="btn" href="#tracker" id="navCta">Open my log</a></span>\n', nav, flags=re.S)
+nav = re.sub(r'<span class="nav-ctas">.*?</span>\s*\n', '<span class="nav-ctas"><button class="btn ghost acct-btn" type="button" id="signOutNav" hidden>Sign out</button><a class="btn" href="#tracker" id="navCta" data-wipe="The Watch Log">Open my log</a></span>\n', nav, flags=re.S)
 nav = re.sub(r'<nav class="mnav-list" aria-label="Mobile">.*?</nav>', '''<nav class="mnav-list" aria-label="Mobile">
       <a href="#creed">The code</a><a href="#tracker" data-go="watched">Watched</a><a href="#tracker" data-go="watching">Watching</a><a href="#tracker" data-go="want">Want to watch</a><a href="#tracker" data-go="rec">Recommended</a><a href="#tracker" data-go="news">News</a>
     </nav>''', nav, flags=re.S)
@@ -131,7 +131,7 @@ page = f'''<!doctype html>
       <h1><span class="num">228th</span>Anime Tracker</h1>
       <p class="lede">Everything you've watched, rated season by season. Dub or sub, finished or still airing, scored for fan service, romance, comedy and more, with news for the shows on your list.</p>
       <div class="cta">
-        <a class="btn" href="#tracker" id="heroCta">Open my log</a>
+        <a class="btn" href="#tracker" id="heroCta" data-wipe="The Watch Log">Open my log</a>
         <a class="btn ghost" href="#creed">How it works</a>
       </div>
     </div>
@@ -235,5 +235,9 @@ page = f'''<!doctype html>
 </body>
 </html>
 '''
+# pixel-wipe label: a link's data-wipe text wins over its button text
+old = "var t=(a._orig||a.textContent||'')"
+assert old in page, 'wipe label code not found'
+page = page.replace(old, "var t=(a.dataset.wipe||a._orig||a.textContent||'')")
 open(OUT, 'w').write(page)
 print('wrote', OUT, len(page))
