@@ -3,5 +3,5 @@
 // While they are empty, the site runs in preview mode and saves to this browser only.
 window.ANIME_SHELF_CONFIG = {
   supabaseUrl: "",
-  supabaseAnonKey: ""
+  supabaseAnonKey: "sb_publishable_eJbq-ismX7v_7-y36jWMpg_hAXj1sZw"
 };
