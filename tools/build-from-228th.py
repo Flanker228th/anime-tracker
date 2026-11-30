@@ -39,14 +39,14 @@ nav = nav.replace('<span class="brand-name"><i class="bn">228th <span>Black Skul
 nav = re.sub(r'<nav class="links" aria-label="Main">.*?</nav>', '''<nav class="links" aria-label="Main">
       <a href="#tracker" data-go="watched">Watched</a>
       <a href="#tracker" data-go="watching">Watching</a>
-      <a href="#tracker" data-go="want">Watchlist</a>
-      <a href="#tracker" data-go="rec">Picks</a>
+      <a href="#tracker" data-go="want">Want to watch</a>
+      <a href="#tracker" data-go="rec">Recommended</a>
       <a href="#tracker" data-go="news">News</a>
       <a href="https://228thblackskulls.github.io/">228th Main</a>
     </nav>''', nav, flags=re.S)
 nav = re.sub(r'<span class="nav-ctas">.*?</span>\s*\n', '<span class="nav-ctas"><button class="btn ghost acct-btn" type="button" id="signOutNav" hidden>Sign out</button><a class="btn" href="#tracker" id="navCta">Open my log</a></span>\n', nav, flags=re.S)
 nav = re.sub(r'<nav class="mnav-list" aria-label="Mobile">.*?</nav>', '''<nav class="mnav-list" aria-label="Mobile">
-      <a href="#tracker" data-go="watched">Watched</a><a href="#tracker" data-go="watching">Watching</a><a href="#tracker" data-go="want">Watchlist</a><a href="#tracker" data-go="rec">Picks</a><a href="#tracker" data-go="news">News</a><a href="#creed">The code</a>
+      <a href="#creed">The code</a><a href="#tracker" data-go="watched">Watched</a><a href="#tracker" data-go="watching">Watching</a><a href="#tracker" data-go="want">Want to watch</a><a href="#tracker" data-go="rec">Recommended</a><a href="#tracker" data-go="news">News</a>
     </nav>''', nav, flags=re.S)
 nav = re.sub(r'<div class="mnav-sub">.*?</div>', '''<div class="mnav-sub">
       <p class="label">228th</p>
@@ -64,8 +64,8 @@ emblem = emblem.replace('aria-label="228th Black Skulls Corps emblem"', 'aria-la
 footer = between('<footer>', '</footer>') + '</footer>'
 footer = re.sub(r'<div class="cols">.*?</div>\s*<div class="bigword"', '''<div class="cols">
       <div><a class="brand" href="#top">228TH ANIME TRACKER</a><p class="motto">Every season gets a verdict.</p></div>
-      <div><span class="label">Your log</span><ul><li><a href="#tracker" data-go="watched">Watched</a></li><li><a href="#tracker" data-go="watching">Watching</a></li><li><a href="#tracker" data-go="want">Watchlist</a></li></ul></div>
-      <div><span class="label">Intel</span><ul><li><a href="#tracker" data-go="rec">Picks</a></li><li><a href="#tracker" data-go="news">News</a></li><li><a href="#creed">The code</a></li></ul></div>
+      <div><span class="label">Your log</span><ul><li><a href="#creed">The code</a></li><li><a href="#tracker" data-go="watched">Watched</a></li><li><a href="#tracker" data-go="watching">Watching</a></li></ul></div>
+      <div><span class="label">Intel</span><ul><li><a href="#tracker" data-go="want">Want to watch</a></li><li><a href="#tracker" data-go="rec">Recommended</a></li><li><a href="#tracker" data-go="news">News</a></li></ul></div>
       <div><span class="label">228th</span><ul><li><a href="https://228thblackskulls.github.io/">Main site</a></li><li><a href="https://discord.gg/2bXwURsNsE" target="_blank" rel="noopener">Discord</a></li></ul></div>
     </div>
     <div class="bigword"''', footer, flags=re.S)
