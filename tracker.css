@@ -84,3 +84,14 @@ details.seasons{margin-top:0}
 #tracker input:focus,#sheet input:focus,#sheet textarea:focus{outline:none;border-color:var(--accent)}
 .authintro{color:var(--soft);max-width:40ch}
 .two select,.two input{width:100%}
+/* anime emblems */
+.hero{isolation:isolate}
+.hero-logo{position:absolute;right:max(1vw,4px);top:52%;transform:translateY(-46%);width:min(40vw,540px);height:auto;z-index:0;pointer-events:none;filter:drop-shadow(0 20px 50px rgba(179,20,27,.35))}
+.hero .wrap{position:relative;z-index:1}
+.hero .blot{z-index:2}
+@media(max-width:900px){.hero-logo{position:relative;display:block;right:auto;top:auto;transform:none;width:min(86vw,420px);margin:0 auto -8px}}
+.roster-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,24px)}
+@media(max-width:600px){.roster-grid figcaption{font-size:.6rem;letter-spacing:.06em;text-align:center}}
+.roster-grid figure{margin:0;display:grid;gap:10px;justify-items:center}
+.roster-grid img{width:100%;height:auto;transition:transform .25s,filter .25s}
+.roster-grid figure:hover img{transform:translateY(-6px) scale(1.03);filter:drop-shadow(0 14px 30px rgba(226,51,59,.35))}

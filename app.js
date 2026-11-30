@@ -1,6 +1,9 @@
 (() => {
 "use strict";
 
+// a different 228th anime emblem in the hero on each visit
+{ const L = ["makima","power","reze","frieren","raphtalia","aqua","darkness","frieren-2","uzaki"], i = document.getElementById("heroLogo"); if (i) i.src = "images/roster/" + L[Math.floor(Math.random() * L.length)] + ".webp"; }
+
 const LISTS = [["watched","Watched"],["watching","Watching"],["want","Want to watch"],["rec","Recommended"]];
 const CATS = [["fanservice","Fan service"],["romance","Romance"],["comedy","Comedy"],["action","Action"],["drama","Drama"],["mystery","Mystery"],["horror","Horror"],["sliceoflife","Slice of life"]];
 const STATUS = {completed:"Completed",ongoing:"Ongoing",announced:"New season announced",nonews:"No news of more"};
