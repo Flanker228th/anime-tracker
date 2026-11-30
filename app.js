@@ -320,7 +320,7 @@ fetch("news.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : []).then(j
 if (!sb) {
   enterApp(null);
 } else {
-  let current = null;
+  let current; // undefined until the first auth event, so a signed-out start still shows the sign-in screen
   sb.auth.onAuthStateChange((event, session) => {
     if (event === "PASSWORD_RECOVERY") setNewPassword();
     const uid = session?.user?.id || null;
