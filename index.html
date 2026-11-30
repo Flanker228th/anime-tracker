@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>228th Anime Tracker</title>
+<meta name="description" content="Track the anime you've watched, rate every season, and keep your watchlist and news in one place.">
+<meta name="theme-color" content="#d7322a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Sign-in screen -->
+<section id="authView" hidden>
+  <div class="hero">
+    <div class="wrap herogrid">
+      <div>
+        <h1 class="big">228th Anime Tracker</h1>
+        <p class="lede">Everything you've watched, rated season by season. Your watchlist, your picks, and the news that matters to your shows.</p>
+        <ul class="perks">
+          <li>Rate each season from 1 to 10</li>
+          <li>Score shows for fan service, romance, comedy and more, then sort by any of them</li>
+          <li>Dub and release status at a glance</li>
+          <li>Synced across your phone and computer</li>
+        </ul>
+      </div>
+      <form class="authcard" id="authForm">
+        <div class="seg" role="tablist">
+          <button type="button" data-mode="in" aria-selected="true">Sign in</button>
+          <button type="button" data-mode="up" aria-selected="false">Create account</button>
+        </div>
+        <label>Email<input type="email" id="email" autocomplete="email" required></label>
+        <label>Password<input type="password" id="password" autocomplete="current-password" minlength="6" required></label>
+        <button class="btn red" type="submit" id="authSubmit">Sign in</button>
+        <button class="linkbtn" type="button" id="forgot">Forgot password?</button>
+        <p class="note" id="authMsg" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- App -->
+<section id="appView" hidden>
+  <header class="top"><div class="wrap">
+    <div class="toprow">
+      <div>
+        <h1>228th Anime Tracker</h1>
+        <p class="who" id="who"></p>
+      </div>
+      <div class="counts" id="counts"></div>
+    </div>
+    <div class="shelfbar" id="shelfbar" aria-hidden="true"></div>
+  </div></header>
+
+  <div class="wrap">
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+    <div id="showView">
+      <div class="tools">
+        <input type="search" id="q" placeholder="Search titles" aria-label="Search titles">
+        <select id="sort" aria-label="Sort by"></select>
+        <select id="fdub" aria-label="Dub filter"><option value="">Dub: any</option><option value="yes">Dubbed</option><option value="partial">Partly dubbed</option><option value="no">Sub only</option></select>
+        <select id="fstatus" aria-label="Status filter"><option value="">Status: any</option></select>
+        <button class="btn red" id="addBtn">Add show</button>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <div id="newsView" hidden>
+      <div class="tools">
+        <input type="search" id="nq" placeholder="Search news" aria-label="Search news">
+        <div class="chips" id="nchips"></div>
+      </div>
+      <div class="news" id="news"></div>
+    </div>
+    <footer class="foot">
+      <button class="linkbtn" id="importBtn">Import list</button>
+      <button class="linkbtn" id="exportBtn">Export my data</button>
+      <button class="linkbtn" id="signOut" hidden>Sign out</button>
+      <span class="note" id="status"></span>
+    </footer>
+  </div>
+</section>
+
+<div class="sheet" id="sheet" hidden></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
