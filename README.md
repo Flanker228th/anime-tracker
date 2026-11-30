@@ -15,7 +15,8 @@ While `config.js` is empty the site runs in preview mode and saves to the browse
 
 ## Files
 
-- `index.html`, `style.css`, `app.js`: the app
+- `index.html`: built from the 228th main site page (same styles, intro, emblem, creed, nav and effects) by `tools/build-from-228th.py`. Re-run it after changing the main site: `python3 tools/build-from-228th.py <path to 228th index.html> index.html`
+- `tracker.css`, `app.js`: the tracker itself
 - `config.js`: Supabase URL and anon key
 - `news.json`: the shared news feed. Each item is `{date, title, body, link, shows: [titles], general}`. The News tab tags each item by which of the signed-in person's lists its shows are on.
 - `supabase/schema.sql`: database setup

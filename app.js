@@ -17,7 +17,6 @@ const ls = {
 };
 
 let shows = [], news = [], tab = ls.get("at-tab", "watched"), nfilter = "all";
-if (TABS.includes(location.hash.slice(1))) tab = location.hash.slice(1);
 
 /* ---------- storage: Supabase when configured, this browser otherwise ---------- */
 const cfg = window.ANIME_SHELF_CONFIG || {};
@@ -97,8 +96,9 @@ function newsTags(n) {
 
 function renderHeader() {
   const c = Object.fromEntries(LISTS.map(([k]) => [k, shows.filter(s => s.list === k).length]));
-  $("counts").innerHTML = LISTS.map(([k,n]) => `<div><b>${c[k]}</b><span>${n}</span></div>`).join("");
-  const tot = shows.length || 1, col = { watched:"#fff", watching:"#ffd2cc", want:"#f6b49c", rec:"rgba(255,255,255,.45)" };
+  const short = { watched:"Watched", watching:"Watching now", want:"On the watchlist", rec:"Picked for you" };
+  $("counts").innerHTML = LISTS.map(([k]) => `<div class="stat"><strong>${c[k]}</strong><span class="label">${short[k]}</span></div>`).join("");
+  const tot = shows.length || 1, col = { watched:"#e2333b", watching:"#9aa8ff", want:"#e8b04b", rec:"#8e8e93" };
   $("shelfbar").innerHTML = shows.length ? LISTS.map(([k]) => `<i style="width:${c[k] / tot * 100}%;background:${col[k]}"></i>`).join("") : "";
   $("tabs").innerHTML = [...LISTS.map(([k,n]) => [k, n, c[k]]), ["news","News",news.length]].map(([k,n,x]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${n}<small>${x}</small></button>`).join("");
 }
@@ -167,8 +167,9 @@ function render() {
 }
 
 /* ---------- events ---------- */
-$("tabs").onclick = e => { const b = e.target.closest("[data-t]"); if (!b) return; tab = b.dataset.t; ls.set("at-tab", tab); history.replaceState(null, "", "#" + tab); render(); };
-addEventListener("hashchange", () => { const h = location.hash.slice(1); if (TABS.includes(h)) { tab = h; render(); } });
+const setTab = t => { if (!TABS.includes(t)) return; tab = t; ls.set("at-tab", tab); if (!$("appView").hidden) render(); };
+$("tabs").onclick = e => { const b = e.target.closest("[data-t]"); if (b) setTab(b.dataset.t); };
+document.addEventListener("click", e => { const a = e.target.closest("[data-go]"); if (a) setTab(a.dataset.go); });
 ["q","sort","fdub","fstatus"].forEach(id => $(id).addEventListener("input", renderShows));
 $("nq").addEventListener("input", renderNews);
 $("nchips").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; nfilter = b.dataset.f; $("nchips").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b)); renderNews(); };
@@ -300,11 +301,15 @@ $("forgot").onclick = async () => {
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
   $("authMsg").textContent = error ? error.message : "If that email has an account, a reset link is on its way.";
 };
-$("signOut").onclick = () => sb.auth.signOut();
+$("signOut").onclick = $("signOutNav").onclick = () => sb.auth.signOut();
 
+function ctas(signedIn) {
+  $("navCta").textContent = $("heroCta").textContent = signedIn ? "Open my log" : "Sign in";
+  $("signOutNav").hidden = !signedIn || !sb;
+}
 async function enterApp(email) {
-  $("authView").hidden = true; $("appView").hidden = false;
-  $("who").textContent = email ? "Signed in as " + email : "Preview mode: saved in this browser only";
+  $("authView").hidden = true; $("appView").hidden = false; ctas(true);
+  $("who").textContent = email ? "Signed in // " + email : "Preview mode // saved in this browser only";
   $("signOut").hidden = !sb;
   render();
   try { shows = await store.load(); render(); } catch (e) { fail("load your shows", e); }
@@ -327,7 +332,7 @@ if (!sb) {
     if (uid === current) return;
     current = uid;
     if (session) enterApp(session.user.email);
-    else { shows = []; $("appView").hidden = true; $("authView").hidden = false; }
+    else { shows = []; $("appView").hidden = true; $("authView").hidden = false; ctas(false); }
   });
 }
 })();
