@@ -105,6 +105,8 @@ async function annItems(titles, media) {
     const shows = [...new Set(names.filter(([n]) => hay.includes(` ${n} `)).map(([, t]) => t))];
     const fresh = !pub || Date.now() - pub < 3 * 86400000;
     if (!shows.length && !fresh) continue;
+    // General (untracked) news: anime only, skip manga / novel / game / review posts.
+    if (!shows.length && /manga|light novel|novel|review|game|figure|merch|volume|chapter|box office|ranking/i.test(title)) continue;
     items.push({ id: `ann-${link.replace(/[^a-z0-9]+/gi, "-").slice(-80)}`, title, body: desc.slice(0, 280), link, shows, general: !shows.length, date: pub ? new Date(pub).toISOString().slice(0, 10) : undefined });
   }
   log(`ANN: ${items.length} items, ${items.filter(i => i.shows.length).length} about tracked shows`);
