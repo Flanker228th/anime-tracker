@@ -23,7 +23,9 @@ While `config.js` is empty the site runs in preview mode and saves to the browse
 
 ## Import format
 
-**Import list** accepts plain titles (one per line) or a JSON array of shows:
+**Import list** also takes spreadsheets: Excel (.xlsx/.xls), CSV, an .ods file, or a Google Sheets link shared as "Anyone with the link". It needs a Title column; List, Dub, Release status, Platform, Season 1/2/…, the category scores (Fan service, Romance, …) and Notes are optional, and tabs named Watched / Watching / Want to watch / Recommended set the list. Spreadsheets are read in the browser with SheetJS (xlsx 0.18.5 from jsdelivr, loaded only when needed). There's a **Download a template** link in the import panel.
+
+It also accepts plain titles (one per line) or a JSON array of shows:
 
 ```json
 [{"title": "Frieren: Beyond Journey's End", "list": "watched", "dub": "yes", "status": "announced",

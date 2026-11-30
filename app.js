@@ -241,22 +241,174 @@ function openForm(s) {
 }
 
 /* ---------- import / export ---------- */
+const XLSX_SRC = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+let xlsxReady;
+const loadXlsx = () => xlsxReady ||= new Promise((ok, bad) => {
+  if (window.XLSX) return ok(window.XLSX);
+  const t = Object.assign(document.createElement("script"), { src: XLSX_SRC, onload: () => ok(window.XLSX), onerror: () => { xlsxReady = null; bad(new Error("Couldn't load the spreadsheet reader. Check your connection and try again.")); } });
+  document.head.append(t);
+});
+
+/* Map a cell to one of our lists, or "" when it isn't a watch status. */
+const listOf = v => {
+  const t = norm(v);
+  if (!t) return "";
+  if (/^(rec|recs|recommend|recommended|recommendation|recommendations|suggested)/.test(t)) return "rec";
+  if (/(plan|want|wish|watch ?list|my list|queue|backlog|to watch|ptw|not started)/.test(t)) return "want";
+  if (/(currently|watching|in progress|on hold|paused|ongoing for me|started|airing for me)/.test(t)) return "watching";
+  if (/(watched|completed|complete|finished|done|seen|dropped)/.test(t)) return "watched";
+  return "";
+};
+const statusOf = v => {
+  const t = norm(v);
+  if (/(announc|confirmed|upcoming|coming|renewed|new season)/.test(t)) return "announced";
+  if (/(ongoing|airing|releasing|current)/.test(t)) return "ongoing";
+  if (/(no news|cancel|hiatus|unknown|none)/.test(t)) return "nonews";
+  if (/(complete|finished|ended|done)/.test(t)) return "completed";
+  return "";
+};
+const dubOf = v => {
+  const t = norm(v);
+  if (!t) return "";
+  if (/(partial|partly|some|part)/.test(t)) return "partial";
+  if (/^(y|yes|dub|dubbed|english|eng|en|true|x|1)$/.test(t) || /dubbed|english dub/.test(t)) return "yes";
+  if (/^(n|no|sub|subbed|sub only|false|0|none|japanese)$/.test(t) || /sub only|no dub/.test(t)) return "no";
+  return "";
+};
+const num = v => { const n = parseFloat(String(v ?? "").replace(",", ".")); return Number.isFinite(n) ? n : null; };
+
+/* Work out which column is which from the header row. */
+function columns(headers, rows) {
+  const col = { scores: {}, seasons: [] };
+  headers.forEach((h, i) => {
+    const t = norm(h);
+    if (!t) return;
+    const cat = CATS.find(([k, n]) => t === norm(n) || t === k || t.replace(/ /g, "") === k);
+    if (cat) { col.scores[cat[0]] = i; return; }
+    if (col.title == null && /^(title|name|anime|show|series|anime title|show title|anime name|show name)$/.test(t)) col.title = i;
+    else if (/^(season|s) ?\d+/.test(t) || /^(movie|ova|film)/.test(t)) col.seasons.push(i);
+    else if (/dub|audio|language/.test(t)) col.dub ??= i;
+    else if (/release|airing|anime status|show status|series status|news/.test(t)) col.status ??= i;
+    else if (/^(list|section|category|my status|watch status|watched status|progress status|state|watched)$/.test(t)) col.list ??= i;
+    else if (t === "status") col.ambig ??= i;
+    else if (/platform|service|where|streaming|site|app/.test(t)) col.platform ??= i;
+    else if (/reason|why/.test(t)) col.reason ??= i;
+    else if (/note|comment|progress|episode/.test(t)) col.notes ??= i;
+    else if (/^(rating|score|my rating|my score|overall|overall rating|stars)$/.test(t)) col.rating ??= i;
+  });
+  if (col.title == null) col.title = headers.findIndex(h => String(h).trim()) ;
+  /* A plain "Status" column: a watch status if it holds things like Watching / Plan to watch, else release status. */
+  if (col.ambig != null) {
+    const vals = rows.map(r => r[col.ambig]).filter(Boolean);
+    const watchy = vals.some(v => /(watching|plan|want|dropped|hold|watched|to watch)/.test(norm(v)));
+    if (watchy && col.list == null) col.list = col.ambig; else col.status ??= col.ambig;
+  }
+  return col;
+}
+
+/* Turn one sheet (array of arrays, first row = headers) into show rows. */
+function sheetShows(aoa, sheetName, fallbackList) {
+  const grid = aoa.filter(r => Array.isArray(r) && r.some(c => String(c ?? "").trim()));
+  if (!grid.length) return [];
+  const first = grid[0].map(c => String(c ?? ""));
+  const looksLikeHeader = first.some(c => /^(title|name|anime|show|series)/i.test(c.trim()));
+  const headers = looksLikeHeader ? first : ["Title"];
+  const body = looksLikeHeader ? grid.slice(1) : grid;
+  const col = columns(headers, body);
+  const tabList = listOf(sheetName) || fallbackList;
+  return body.map(r => {
+    const title = String(r[col.title] ?? "").trim();
+    if (!title) return null;
+    const scores = {};
+    for (const [k, i] of Object.entries(col.scores)) { const n = num(r[i]); if (n != null) scores[k] = n; }
+    const seasons = col.seasons.map(i => ({ name: String(headers[i]).trim(), rating: num(r[i]) })).filter(x => x.rating != null);
+    if (!seasons.length && col.rating != null && num(r[col.rating]) != null) seasons.push({ name: "Overall", rating: num(r[col.rating]) });
+    return {
+      title,
+      list: (col.list != null && listOf(r[col.list])) || tabList,
+      dub: (col.dub != null && dubOf(r[col.dub])) || "unknown",
+      status: (col.status != null && statusOf(r[col.status])) || "completed",
+      platform: col.platform != null ? String(r[col.platform] ?? "").trim() : "",
+      notes: col.notes != null ? String(r[col.notes] ?? "").trim() : "",
+      reason: col.reason != null ? String(r[col.reason] ?? "").trim() : "",
+      scores, seasons
+    };
+  }).filter(Boolean);
+}
+
+async function readSpreadsheet(data, fallbackList) {
+  const X = await loadXlsx();
+  const wb = X.read(data, { type: typeof data === "string" ? "string" : "array" });
+  return wb.SheetNames.flatMap(n => sheetShows(X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: "" }), wb.SheetNames.length > 1 ? n : "", fallbackList));
+}
+
+/* A Google Sheets link shared as "Anyone with the link" can be read straight from Google. */
+async function readGoogleSheet(url, fallbackList) {
+  const id = url.match(/\/spreadsheets\/d\/([\w-]+)/)?.[1];
+  if (!id) throw new Error("That isn't a Google Sheets link.");
+  const gid = url.match(/[#&?]gid=(\d+)/)?.[1];
+  const res = await fetch(`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv${gid ? "&gid=" + gid : ""}`).catch(() => null);
+  const text = res && res.ok ? await res.text() : "";
+  if (!text || /^\s*</.test(text)) throw new Error("Couldn't open that sheet. In Google Sheets tap Share, set it to \"Anyone with the link\", and try again. Or use File, Download, Microsoft Excel and upload the file.");
+  return readSpreadsheet(text, fallbackList);
+}
+
+const TEMPLATE = [["Title", "List", "Dub", "Release status", "Platform", "Season 1", "Season 2", ...CATS.map(c => c[1]), "Notes"],
+  ["Frieren: Beyond Journey's End", "Watched", "Yes", "Announced", "Crunchyroll", "10", "", "0", "2", "3", "5", "9", "2", "0", "8", "Favourite"],
+  ["Spy x Family", "Watching", "Yes", "Ongoing", "Crunchyroll", "9", "8", "0", "3", "9", "6", "4", "3", "0", "7", ""],
+  ["Dandadan", "Want to watch", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]];
+const csvCell = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+const download = (name, text, type) => {
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  document.body.append(a); a.click(); a.remove();
+};
+
 $("importBtn").onclick = () => {
   openSheet(`<form class="form" id="imp"><h2>Import list</h2>
-    <p class="note">Paste a JSON list exported from 228th Anime Tracker, or plain titles, one per line. Titles you already have are skipped.</p>
-    <label>Put plain titles in<select id="il">${LISTS.map(([k,n]) => `<option value="${k}">${n}</option>`).join("")}</select></label>
-    <label>File<input type="file" id="ifile" accept=".json,.txt,application/json,text/plain"></label>
-    <label>Or paste<textarea id="itext" rows="8" placeholder='Frieren: Beyond Journey&apos;s End&#10;Spy x Family'></textarea></label>
+    <p class="note">Upload a spreadsheet (Excel, Google Sheets, CSV), paste a Google Sheets link, or paste plain titles one per line. Titles you already have are skipped.</p>
+    <p class="note">Spreadsheets need a <b>Title</b> column. Optional columns: List (Watched, Watching, Want to watch, Recommended), Dub, Release status, Platform, Season 1, Season 2…, ${CATS.map(c => c[1]).join(", ")}, Notes. Separate tabs named Watched, Watching and so on work too. <button class="linkbtn" type="button" id="itpl">Download a template</button></p>
+    <label>Anything without a list goes in<select id="il">${LISTS.map(([k,n]) => `<option value="${k}">${n}</option>`).join("")}</select></label>
+    <label>File<input type="file" id="ifile" accept=".xlsx,.xls,.xlsm,.ods,.csv,.tsv,.json,.txt,application/json,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
+    <label>Or paste titles, JSON, or a Google Sheets link<textarea id="itext" rows="6" placeholder='https://docs.google.com/spreadsheets/d/…&#10;or&#10;Frieren: Beyond Journey&apos;s End&#10;Spy x Family'></textarea></label>
+    <div id="iprev"></div>
     <div class="cardfoot"><button class="btn red" type="submit" id="igo">Import</button><button class="btn ghost" type="button" id="ic">Cancel</button></div>
     <p class="note" id="imsg" role="status"></p></form>`);
+  let fileRows = null;
+  const fb = () => $("il").value;
+  const preview = rows => {
+    const counts = LISTS.map(([k, n]) => [n, rows.filter(r => r.list === k).length]).filter(x => x[1]);
+    $("iprev").innerHTML = rows.length ? `<p class="note">Found <b>${rows.length}</b> shows: ${counts.map(([n, c]) => `${c} ${esc(n)}`).join(", ")}. First few: ${rows.slice(0, 4).map(r => esc(r.title)).join(", ")}${rows.length > 4 ? "…" : ""}</p>` : "";
+  };
   $("ic").onclick = closeSheet;
-  $("ifile").onchange = async e => { const f = e.target.files[0]; if (f) $("itext").value = await f.text(); };
+  $("itpl").onclick = () => download("anime-tracker-template.csv", TEMPLATE.map(r => r.map(csvCell).join(",")).join("\n"), "text/csv");
+  $("ifile").onchange = async e => {
+    const f = e.target.files[0]; fileRows = null; $("iprev").innerHTML = ""; $("imsg").textContent = "";
+    if (!f) return;
+    if (/\.(json|txt)$/i.test(f.name)) { $("itext").value = await f.text(); return; }
+    $("imsg").textContent = "Reading spreadsheet…";
+    try { fileRows = await readSpreadsheet(new Uint8Array(await f.arrayBuffer()), fb()); $("imsg").textContent = fileRows.length ? "" : "No titles found in that file."; preview(fileRows); }
+    catch (err) { $("imsg").textContent = "Couldn't read that file: " + err.message; }
+  };
+  $("il").onchange = () => { const f = $("ifile").files[0]; if (fileRows && f) $("ifile").onchange({ target: { files: [f] } }); };
   $("imp").onsubmit = async e => {
     e.preventDefault();
-    const raw = $("itext").value.trim(); if (!raw) return;
-    let rows;
-    try { const j = JSON.parse(raw); rows = Array.isArray(j) ? j : j.shows; }
-    catch { rows = raw.split(/\r?\n/).map(t => t.trim()).filter(Boolean).map(title => ({ title, list: $("il").value })); }
+    const raw = $("itext").value.trim();
+    let rows = fileRows;
+    if (!rows) {
+      if (!raw) return;
+      if (/docs\.google\.com\/spreadsheets/.test(raw)) {
+        $("imsg").textContent = "Opening Google Sheet…";
+        try { rows = await readGoogleSheet(raw, fb()); } catch (err) { $("imsg").textContent = err.message; return; }
+      } else {
+        try { const j = JSON.parse(raw); rows = Array.isArray(j) ? j : j.shows; }
+        catch {
+          const lines = raw.split(/\r?\n/);
+          rows = /[\t]/.test(raw) || /^\s*"?title"?\s*,/i.test(lines[0])
+            ? await readSpreadsheet(raw, fb()).catch(() => null)
+            : lines.map(t => t.trim()).filter(Boolean).map(title => ({ title, list: fb() }));
+        }
+      }
+    }
     if (!Array.isArray(rows)) { $("imsg").textContent = "That doesn't look like a list."; return; }
     const have = new Set(shows.map(s => norm(s.title)));
     const fresh = rows.filter(r => r && r.title && !have.has(norm(r.title)) && have.add(norm(r.title)));
@@ -269,9 +421,7 @@ $("importBtn").onclick = () => {
   };
 };
 $("exportBtn").onclick = () => {
-  const data = JSON.stringify(shows.map(s => ({ ...clean(s) })), null, 2);
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([data], { type: "application/json" })), download: "anime-tracker.json" });
-  document.body.append(a); a.click(); a.remove();
+  download("anime-tracker.json", JSON.stringify(shows.map(s => ({ ...clean(s) })), null, 2), "application/json");
 };
 
 /* ---------- auth ---------- */
