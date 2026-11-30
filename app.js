@@ -116,7 +116,7 @@ function card(s) {
   const hint = [rows ? "Stats" : "", seasons.length ? `${seasons.length} season${seasons.length === 1 ? "" : "s"}` : "", s.notes || s.reason ? "Notes" : ""].filter(Boolean).join(" · ") || "Edit";
   return `<article class="card" data-list="${esc(s.list)}">
     <div class="chead"><h3>${esc(s.title)}</h3>${r !== null ? `<span class="rank" title="My average, ${rated} season${rated === 1 ? "" : "s"} rated">${r.toFixed(1)}</span>` : ""}</div>
-    <div class="badges"><span class="badge dub">${DUB[s.dub] || DUB.unknown}</span><span class="badge st-${esc(s.status)}">${STATUS[s.status] || "Status unknown"}</span>${s.platform ? `<span class="badge">${esc(s.platform)}</span>` : ""}</div>
+    <div class="badges"><span class="badge dub">${DUB[s.dub] || DUB.unknown}</span><span class="badge st-${esc(s.status)}">${STATUS[s.status] || "Status unknown"}</span>${s.platform ? `<span class="badge${/crunchy/i.test(s.platform) ? " cr" : /hidive/i.test(s.platform) ? " hd" : ""}">${esc(s.platform)}</span>` : ""}</div>
     <details class="more"${statsOpen ? " open" : ""}><summary>${esc(hint)}</summary>
       ${s.reason ? `<p class="reason">${esc(s.reason)}</p>` : ""}
       ${rows ? `<details class="sub" open><summary>Stats${top ? ` <span class="top">${top}</span>` : ""}</summary><div class="scores">${rows}</div></details>` : ""}

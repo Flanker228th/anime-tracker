@@ -109,3 +109,5 @@ details.sub[open]>summary .top{display:none}
 details.more>*+*{margin-top:8px}
 details.more[open]>summary{color:var(--fg)}
 details.sub .scores{margin-top:6px}
+.badge.cr{color:#f47521;border-color:#f47521}
+.badge.hd{color:#00aeef;border-color:#00aeef}
