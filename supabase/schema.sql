@@ -29,3 +29,8 @@ create policy "own shows select" on public.shows for select using (auth.uid() = 
 create policy "own shows insert" on public.shows for insert with check (auth.uid() = user_id);
 create policy "own shows update" on public.shows for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "own shows delete" on public.shows for delete using (auth.uid() = user_id);
+
+-- Let signed-in users reach the table through the API (needed if automatic grants were turned off).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.shows to authenticated;
+revoke all on public.shows from anon;
