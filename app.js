@@ -113,15 +113,17 @@ function card(s) {
   const srows = seasons.map((x,i) => `<div class="srow"><span>${esc(x.name)}</span><select data-season="${i}" data-id="${esc(s.id)}" aria-label="Rate ${esc(x.name)}">${opts(x.rating)}</select></div>`).join("");
   const move = LISTS.filter(([k]) => k !== s.list && k !== "rec").map(([k,n]) => `<option value="${k}">${n}</option>`).join("");
   const rated = seasons.filter(x => typeof x.rating === "number").length;
+  const hint = [rows ? "Stats" : "", seasons.length ? `${seasons.length} season${seasons.length === 1 ? "" : "s"}` : "", s.notes || s.reason ? "Notes" : ""].filter(Boolean).join(" · ") || "Edit";
   return `<article class="card" data-list="${esc(s.list)}">
-    <h3>${esc(s.title)}</h3>
+    <div class="chead"><h3>${esc(s.title)}</h3>${r !== null ? `<span class="rank" title="My average, ${rated} season${rated === 1 ? "" : "s"} rated">${r.toFixed(1)}</span>` : ""}</div>
     <div class="badges"><span class="badge dub">${DUB[s.dub] || DUB.unknown}</span><span class="badge st-${esc(s.status)}">${STATUS[s.status] || "Status unknown"}</span>${s.platform ? `<span class="badge">${esc(s.platform)}</span>` : ""}</div>
-    ${r !== null ? `<div class="my"><strong>${r.toFixed(1)}</strong>my average, ${rated} season${rated === 1 ? "" : "s"} rated</div>` : ""}
-    ${s.reason ? `<p class="reason">${esc(s.reason)}</p>` : ""}
-    ${rows ? `<details class="stats"${statsOpen ? " open" : ""}><summary>Stats <span class="top">${top}</span></summary><div class="scores">${rows}</div></details>` : `<p class="note">No category scores yet.</p>`}
-    ${seasons.length ? `<details class="seasons"${s.list === "watching" ? " open" : ""}><summary>Seasons (${seasons.length})</summary>${srows}</details>` : ""}
-    ${s.notes ? `<p class="note">${esc(s.notes)}</p>` : ""}
-    <div class="cardfoot"><button class="btn ghost" data-edit="${esc(s.id)}">Edit</button><select data-move="${esc(s.id)}" aria-label="Move to list"><option value="">Move to…</option>${move}</select></div>
+    <details class="more"${statsOpen ? " open" : ""}><summary>${esc(hint)}</summary>
+      ${s.reason ? `<p class="reason">${esc(s.reason)}</p>` : ""}
+      ${rows ? `<details class="sub" open><summary>Stats${top ? ` <span class="top">${top}</span>` : ""}</summary><div class="scores">${rows}</div></details>` : ""}
+      ${seasons.length ? `<details class="sub seasons"${s.list === "watching" ? " open" : ""}><summary>Seasons (${seasons.length})${r !== null ? ` · ${rated} rated` : ""}</summary>${srows}</details>` : ""}
+      ${s.notes ? `<p class="note">${esc(s.notes)}</p>` : ""}
+      <div class="cardfoot"><button class="btn ghost" data-edit="${esc(s.id)}">Edit</button><select data-move="${esc(s.id)}" aria-label="Move to list"><option value="">Move to…</option>${move}</select></div>
+    </details>
   </article>`;
 }
 
@@ -193,9 +195,9 @@ $("grid").addEventListener("change", e => {
 });
 $("grid").addEventListener("click", e => { const b = e.target.closest("[data-edit]"); if (b) openForm(shows.find(x => x.id === b.dataset.edit)); });
 $("addBtn").onclick = () => openForm(null);
-const statsLabel = () => { $("statsBtn").textContent = statsOpen ? "Hide all stats" : "Show all stats"; $("statsBtn").setAttribute("aria-pressed", statsOpen); };
+const statsLabel = () => { $("statsBtn").textContent = statsOpen ? "Collapse all" : "Expand all"; $("statsBtn").setAttribute("aria-pressed", statsOpen); };
 statsLabel();
-$("statsBtn").onclick = () => { statsOpen = !statsOpen; ls.set("at-stats-open", statsOpen); statsLabel(); document.querySelectorAll("#grid details.stats").forEach(d => d.open = statsOpen); };
+$("statsBtn").onclick = () => { statsOpen = !statsOpen; ls.set("at-stats-open", statsOpen); statsLabel(); document.querySelectorAll("#grid details.more").forEach(d => d.open = statsOpen); };
 
 /* ---------- add / edit form ---------- */
 const seasonRow = x => `<div><input class="sname" value="${esc(x.name)}" aria-label="Season name"><select class="srate" aria-label="Rating"><option value="">Rate</option>${[10,9,8,7,6,5,4,3,2,1].map(i => `<option${x.rating === i ? " selected" : ""}>${i}</option>`).join("")}</select><button type="button" class="btn ghost sdel" aria-label="Remove season">✕</button></div>`;
