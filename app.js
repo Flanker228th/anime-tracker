@@ -1,8 +1,6 @@
 (() => {
 "use strict";
 
-// a different 228th anime emblem in the hero on each visit
-{ const L = ["makima","power","reze","frieren","raphtalia","aqua","darkness","frieren-2","uzaki","mikasa","mikasa-2","yor","yor-2","yor-3","roxy","roxy-2","scout","scout-2","scout-roxy","commander"], i = document.getElementById("heroLogo"); if (i) i.src = "images/roster/" + L[Math.floor(Math.random() * L.length)] + ".webp"; }
 
 const LISTS = [["watched","Watched"],["watching","Watching"],["want","Want to watch"],["rec","Recommended"]];
 const CATS = [["fanservice","Fan service"],["romance","Romance"],["comedy","Comedy"],["action","Action"],["drama","Drama"],["mystery","Mystery"],["horror","Horror"],["sliceoflife","Slice of life"]];
