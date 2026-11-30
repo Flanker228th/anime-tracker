@@ -97,3 +97,7 @@ details.seasons{margin-top:0}
 .roster-grid figure:hover img{transform:translateY(-6px) scale(1.03);filter:drop-shadow(0 14px 30px rgba(226,51,59,.35))}
 @media(max-width:700px){.roster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 nav.links a{white-space:nowrap}
+details.stats summary,details.seasons summary{cursor:pointer;font:500 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg);padding:6px 0;list-style-position:inside}
+details.stats .top{color:var(--muted);margin-left:.6em;letter-spacing:.04em}
+details.stats[open] .top{display:none}
+details.stats .scores{margin-top:8px}

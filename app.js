@@ -17,6 +17,7 @@ const ls = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 
+let statsOpen = ls.get("at-stats-open", false);
 let shows = [], news = [], tab = ls.get("at-tab", "watched"), nfilter = "all";
 
 /* ---------- storage: Supabase when configured, this browser otherwise ---------- */
@@ -107,6 +108,7 @@ function renderHeader() {
 function card(s) {
   const sc = s.scores || {}, r = avgRating(s), seasons = s.seasons || [];
   const rows = CATS.filter(([k]) => typeof sc[k] === "number").map(([k,n]) => `<span>${n}</span><span class="bar"><i style="width:${sc[k] * 10}%"></i></span><b>${sc[k]}</b>`).join("");
+  const top = CATS.filter(([k]) => sc[k] > 0).sort((a, b) => sc[b[0]] - sc[a[0]]).slice(0, 3).map(([k, n]) => `${esc(n)} ${sc[k]}`).join(" · ");
   const opts = v => `<option value="">Rate</option>` + [10,9,8,7,6,5,4,3,2,1].map(i => `<option value="${i}"${v === i ? " selected" : ""}>${i} / 10</option>`).join("");
   const srows = seasons.map((x,i) => `<div class="srow"><span>${esc(x.name)}</span><select data-season="${i}" data-id="${esc(s.id)}" aria-label="Rate ${esc(x.name)}">${opts(x.rating)}</select></div>`).join("");
   const move = LISTS.filter(([k]) => k !== s.list && k !== "rec").map(([k,n]) => `<option value="${k}">${n}</option>`).join("");
@@ -116,7 +118,7 @@ function card(s) {
     <div class="badges"><span class="badge dub">${DUB[s.dub] || DUB.unknown}</span><span class="badge st-${esc(s.status)}">${STATUS[s.status] || "Status unknown"}</span>${s.platform ? `<span class="badge">${esc(s.platform)}</span>` : ""}</div>
     ${r !== null ? `<div class="my"><strong>${r.toFixed(1)}</strong>my average, ${rated} season${rated === 1 ? "" : "s"} rated</div>` : ""}
     ${s.reason ? `<p class="reason">${esc(s.reason)}</p>` : ""}
-    ${rows ? `<div class="scores">${rows}</div>` : `<p class="note">No category scores yet.</p>`}
+    ${rows ? `<details class="stats"${statsOpen ? " open" : ""}><summary>Stats <span class="top">${top}</span></summary><div class="scores">${rows}</div></details>` : `<p class="note">No category scores yet.</p>`}
     ${seasons.length ? `<details class="seasons"${s.list === "watching" ? " open" : ""}><summary>Seasons (${seasons.length})</summary>${srows}</details>` : ""}
     ${s.notes ? `<p class="note">${esc(s.notes)}</p>` : ""}
     <div class="cardfoot"><button class="btn ghost" data-edit="${esc(s.id)}">Edit</button><select data-move="${esc(s.id)}" aria-label="Move to list"><option value="">Move to…</option>${move}</select></div>
@@ -191,6 +193,9 @@ $("grid").addEventListener("change", e => {
 });
 $("grid").addEventListener("click", e => { const b = e.target.closest("[data-edit]"); if (b) openForm(shows.find(x => x.id === b.dataset.edit)); });
 $("addBtn").onclick = () => openForm(null);
+const statsLabel = () => { $("statsBtn").textContent = statsOpen ? "Hide all stats" : "Show all stats"; $("statsBtn").setAttribute("aria-pressed", statsOpen); };
+statsLabel();
+$("statsBtn").onclick = () => { statsOpen = !statsOpen; ls.set("at-stats-open", statsOpen); statsLabel(); document.querySelectorAll("#grid details.stats").forEach(d => d.open = statsOpen); };
 
 /* ---------- add / edit form ---------- */
 const seasonRow = x => `<div><input class="sname" value="${esc(x.name)}" aria-label="Season name"><select class="srate" aria-label="Rating"><option value="">Rate</option>${[10,9,8,7,6,5,4,3,2,1].map(i => `<option${x.rating === i ? " selected" : ""}>${i}</option>`).join("")}</select><button type="button" class="btn ghost sdel" aria-label="Remove season">✕</button></div>`;
