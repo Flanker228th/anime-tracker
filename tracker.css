@@ -148,3 +148,4 @@ footer .cols{grid-template-columns:2fr 1fr 1fr 1fr auto}
 .foot-art{display:flex;justify-content:center;align-items:flex-start;pointer-events:none}
 .foot-art img{height:200px;width:auto;filter:drop-shadow(0 12px 26px rgba(179,20,27,.3))}
 @media(max-width:760px){footer .cols{grid-template-columns:1fr 1fr}.foot-art{grid-column:2;grid-row:3}.foot-art img{height:min(200px,26svh)}}
+.hero .lede + .lede{margin-top:-.4em}

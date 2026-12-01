@@ -131,7 +131,8 @@ page = f'''<!doctype html>
       <p class="label grid-ref">WATCH LOG<br>SEASON BY SEASON</p>
       <p class="label"><b>228th</b> off duty &nbsp;·&nbsp; Crunchyroll, HIDIVE &amp; beyond</p>
       <h1><span class="num">228th</span>Anime Tracker</h1>
-      <p class="lede">Everything you've watched, rated season by season. Dub or sub, finished or still airing, scored for fan service, romance, comedy and more, with news for the shows on your list.</p>
+      <p class="lede">A 228th-themed home base for anime watchers. Keep every show you've watched, are watching and want to watch in one place, no matter if it's on Crunchyroll, HIDIVE or anywhere else.</p>
+      <p class="lede">Rate each season, note dub or sub, and score it for action, romance, comedy, fan service and more. The site recommends new shows based on what you watch and posts daily news for the shows on your lists. It's free: make an account and your log saves to it, or import a list you've already started in Excel or Google Sheets.</p>
       <div class="cta">
         <a class="btn" href="#tracker" id="heroCta" data-wipe="The Watch Log">Open my log</a>
         <a class="btn ghost" href="#creed">How it works</a>
