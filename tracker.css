@@ -143,3 +143,8 @@ details.sub .scores{margin-top:6px}
 .news-art.round{height:150px;filter:drop-shadow(0 10px 24px rgba(179,20,27,.35))}
 @media(max-width:700px){.newswrap.hasart .newshead{padding-right:118px}.news-art.round{height:108px}}
 @media(max-width:700px){.newswrap.hasart .newshead h2{font-size:clamp(24px,7.4vw,40px)}}
+/* pinup in the footer link grid (#75) */
+footer .cols{grid-template-columns:2fr 1fr 1fr 1fr auto}
+.foot-art{display:flex;justify-content:center;align-items:flex-start;pointer-events:none}
+.foot-art img{height:200px;width:auto;filter:drop-shadow(0 12px 26px rgba(179,20,27,.3))}
+@media(max-width:760px){footer .cols{grid-template-columns:1fr 1fr}.foot-art{grid-column:2;grid-row:3}.foot-art img{height:min(200px,26svh)}}

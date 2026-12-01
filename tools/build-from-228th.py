@@ -67,6 +67,7 @@ footer = re.sub(r'<div class="cols">.*?</div>\s*<div class="bigword"', '''<div c
       <div><span class="label">Your log</span><ul><li><a href="#creed">The code</a></li><li><a href="#tracker" data-go="watched">Watched</a></li><li><a href="#tracker" data-go="watching">Watching</a></li></ul></div>
       <div><span class="label">Intel</span><ul><li><a href="#tracker" data-go="want">Want to watch</a></li><li><a href="#tracker" data-go="rec">Recommended</a></li><li><a href="#tracker" data-go="news">News</a></li></ul></div>
       <div><span class="label">228th</span><ul><li><a href="https://228thblackskulls.github.io/">Main site</a></li><li><a href="https://discord.gg/2bXwURsNsE" target="_blank" rel="noopener">Discord</a></li></ul></div>
+      <div class="foot-art"><img src="images/roster/twilek-kneel-cut.webp" alt="" width="580" height="1000" loading="lazy"></div>
     </div>
     <div class="bigword"''', footer, flags=re.S)
 footer = footer.replace('<span class="bw-out">Black Skulls</span><span class="bw-fill">Black Skulls</span>',
