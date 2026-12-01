@@ -161,3 +161,8 @@ footer .cols{grid-template-columns:2fr 1fr 1fr 1fr auto}
 .motion .emblem-pin.popup .pop-l{transform:translateX(calc(var(--pl,0) * -115%))}
 .motion .emblem-pin.popup .pop-r{transform:translateX(calc(var(--pr,0) * 115%))}
 .motion .emblem-pin.popup .emblem-cap{opacity:var(--cap,1)}
+/* closer together: both pinups meet near the middle */
+.emblem-pin.popup .pop-l,.emblem-pin.popup .pop-r{left:auto;right:auto}
+.emblem-pin.popup .pop-l{right:47%}
+.emblem-pin.popup .pop-r{left:49%}
+@media(max-width:700px){.emblem-pin.popup .pop-l{left:auto;right:45%}.emblem-pin.popup .pop-r{right:auto;left:50%}}
