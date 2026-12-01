@@ -123,3 +123,5 @@ details.sub .scores{margin-top:6px}
 /* automatic picks */
 .because{margin:0;font-size:.9rem;color:var(--soft)}
 .recnote{grid-column:1/-1;margin:0;font-size:.88rem;color:var(--muted)}
+/* all five tabs visible on phones: wrap instead of scrolling sideways */
+@media(max-width:700px){nav.tabs{flex-wrap:wrap;overflow:visible;gap:0 2px}nav.tabs button{padding:12px 10px 10px;font-size:.74rem;letter-spacing:.06em}}

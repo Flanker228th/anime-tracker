@@ -291,7 +291,7 @@ function renderRecs(manual) {
   if (!src.length) head = `<div class="empty"><h2>Nothing to go on yet</h2><p>Add shows to Watched or Watching and rate a few seasons. Picks show up here based on what you like.</p></div>`;
   else if (recBusy && !auto.length) head = `<div class="empty"><h2>Finding picks…</h2><p>Checking what fans of your top shows watched next.</p></div>`;
   else if (recErr && !auto.length) head = `<div class="empty"><h2>Couldn't load picks</h2><p>${esc(recErr)}. <button class="linkbtn" data-recrefresh>Try again</button></p></div>`;
-  const note = src.length ? `<p class="recnote">Picked from AniList fans of your ${Math.min(src.length, 18)} best-rated shows. Rate more seasons to sharpen them. <button class="linkbtn" data-recrefresh>${recBusy ? "Refreshing…" : "Refresh"}</button></p>` : "";
+  const note = src.length ? `<p class="recnote"><b>Recommended for you.</b> Your own shows are in the Watched, Watching and Want to watch tabs. Picked from AniList fans of your ${Math.min(src.length, 18)} best-rated shows. Rate more seasons to sharpen them. <button class="linkbtn" data-recrefresh>${recBusy ? "Refreshing…" : "Refresh"}</button></p>` : "";
   $("grid").innerHTML = note + head + manual.map(card).join("") + auto.map(recCard).join("");
 }
 $("grid").addEventListener("click", async e => {
