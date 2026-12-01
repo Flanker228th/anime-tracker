@@ -112,6 +112,6 @@ details.sub .scores{margin-top:6px}
 .badge.cr{color:#f47521;border-color:#f47521}
 .badge.hd{color:#00aeef;border-color:#00aeef}
 /* character beside the creed: left of the text on wide screens, right on phones */
-.creed-art{position:absolute;left:max(4vw,16px);bottom:clamp(56px,9vh,96px);height:min(70%,720px);width:auto;z-index:1;pointer-events:none;filter:drop-shadow(0 18px 40px rgba(179,20,27,.3))}
+.creed-art{position:absolute;left:max(4vw,16px);bottom:clamp(56px,9vh,96px);height:min(62svh,640px);max-height:62vh;width:auto;z-index:1;pointer-events:none;filter:drop-shadow(0 18px 40px rgba(179,20,27,.3))}
 .words-wrap{position:relative;z-index:2}
-@media(max-width:700px){.creed-art{left:auto;right:-10vw;height:min(48%,420px);bottom:clamp(48px,8vh,80px);opacity:.95}}
+@media(max-width:700px){.creed-art{left:auto;right:-6vw;height:min(44svh,380px);max-height:44vh;bottom:clamp(80px,21svh,200px);opacity:.95}}
