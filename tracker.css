@@ -140,3 +140,6 @@ details.sub .scores{margin-top:6px}
 .news-art{height:150px;bottom:2px}
 @media(max-width:700px){.newswrap.hasart .newshead{padding-right:84px}.news-art{height:124px;right:0}}
 #tabhead .newshead{margin-top:clamp(12px,3vw,28px)}
+.news-art.round{height:150px;filter:drop-shadow(0 10px 24px rgba(179,20,27,.35))}
+@media(max-width:700px){.newswrap.hasart .newshead{padding-right:118px}.news-art.round{height:108px}}
+@media(max-width:700px){.newswrap.hasart .newshead h2{font-size:clamp(24px,7.4vw,40px)}}

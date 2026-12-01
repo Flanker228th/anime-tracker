@@ -211,7 +211,7 @@ page = f'''<!doctype html>
           <div class="grid" id="grid"></div>
         </div>
         <div id="newsView" hidden>
-          <div class="newswrap hasart"><img class="news-art" src="images/roster/redress-cut.webp" alt="" width="550" height="1000" loading="lazy"><div class="head newshead">
+          <div class="newswrap hasart"><img class="news-art round" src="images/roster/aqua.webp" alt="" width="720" height="740" loading="lazy"><div class="head newshead">
             <p class="label"><b>06</b> &nbsp;/&nbsp; Intel</p>
             <h2>The news</h2>
             <p class="label">New seasons, airing dates and dub news for the shows on your lists</p>
