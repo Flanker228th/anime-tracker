@@ -115,3 +115,8 @@ details.sub .scores{margin-top:6px}
 .creed-art{position:absolute;left:max(4vw,16px);bottom:clamp(56px,9vh,96px);height:min(62svh,640px);max-height:62vh;width:auto;z-index:1;pointer-events:none;filter:drop-shadow(0 18px 40px rgba(179,20,27,.3))}
 .words-wrap{position:relative;z-index:2}
 @media(max-width:700px){.creed-art{left:auto;right:-6vw;height:min(44svh,380px);max-height:44vh;bottom:clamp(80px,21svh,200px);opacity:.95}}
+/* character in the corner of The watch log header */
+.apphead{position:relative}
+.apphead .head{position:relative;z-index:1}
+.apphead-art{position:absolute;right:0;bottom:-4px;height:min(260px,30svh);width:auto;z-index:0;pointer-events:none;filter:drop-shadow(0 14px 30px rgba(179,20,27,.3))}
+@media(max-width:700px){.apphead-art{right:2vw;bottom:auto;top:-4px;height:min(150px,19svh)}}

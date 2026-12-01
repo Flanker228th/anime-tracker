@@ -185,6 +185,7 @@ page = f'''<!doctype html>
 
       <div id="appView" hidden>
         <div class="apphead">
+          <img class="apphead-art" src="images/roster/kurisu-cut.webp" alt="" width="574" height="1000" loading="lazy">
           <div class="head reveal">
             <p class="label"><b>01</b> &nbsp;/&nbsp; Your log</p>
             <h2>The watch log</h2>
