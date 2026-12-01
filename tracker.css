@@ -130,3 +130,6 @@ details.sub .scores{margin-top:6px}
 .item,.item>div,.card{min-width:0}
 .item h3,.card h3{overflow-wrap:anywhere}
 #tracker{overflow-x:clip}
+/* News gets its own heading, set apart from the tabs */
+.newshead{margin:clamp(28px,6vw,56px) 0 4px;padding-top:clamp(20px,4vw,32px);border-top:1px solid var(--line)}
+.newshead h2{margin:6px 0 8px}
