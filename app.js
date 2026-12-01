@@ -149,10 +149,30 @@ function renderShows() {
   $("grid").innerHTML = list.map(card).join("");
 }
 
+/* News dates: a pick list of the days that have news, and when the next update lands in the viewer's own time. */
+const NEWS_UTC_HOUR = 13; // the daily job runs at 13:00 UTC (8 AM US Eastern)
+function dayLabel(d) {
+  const today = new Date(), iso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+  const y = new Date(today); y.setDate(y.getDate() - 1);
+  if (d === iso(today)) return "Today";
+  if (d === iso(y)) return "Yesterday";
+  const dt = new Date(d + "T12:00:00");
+  return isNaN(dt) ? d : dt.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+}
+function newsDates() {
+  const sel = $("ndate"), cur = sel.value;
+  const days = [...new Set(news.map(n => n.date).filter(Boolean))].sort().reverse();
+  const html = `<option value="">Any date</option>` + days.map(d => `<option value="${esc(d)}">${esc(dayLabel(d))} (${news.filter(n => n.date === d).length})</option>`).join("");
+  if (sel.dataset.sig !== days.join()) { sel.innerHTML = html; sel.dataset.sig = days.join(); sel.value = days.includes(cur) ? cur : ""; }
+  const t = new Date(); t.setUTCHours(NEWS_UTC_HOUR, 0, 0, 0);
+  $("nupdated").textContent = `Updated every day at ${t.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })} your time.` + (days[0] ? ` Latest news: ${dayLabel(days[0]).toLowerCase() === "today" ? "today" : dayLabel(days[0])}.` : "");
+}
+
 function renderNews() {
-  const q = norm($("nq").value);
+  const q = norm($("nq").value), day = $("ndate").value;
+  newsDates();
   const list = news.map(n => ({ ...n, tags: newsTags(n) }))
-    .filter(n => (nfilter === "all" || n.tags.includes(nfilter)) && (!q || norm(`${n.title} ${n.body} ${(n.shows || []).join(" ")}`).includes(q)))
+    .filter(n => (nfilter === "all" || n.tags.includes(nfilter)) && (!day || n.date === day) && (!q || norm(`${n.title} ${n.body} ${(n.shows || []).join(" ")}`).includes(q)))
     .sort((a,b) => String(b.date).localeCompare(String(a.date)));
   if (!list.length) {
     $("news").innerHTML = `<div class="empty"><h2>${news.length ? "Nothing matches" : "No news yet"}</h2><p>${news.length ? "Try another filter." : "New seasons, announcements and dub news get posted here every week."}</p></div>`;
@@ -270,6 +290,7 @@ $("tabs").onclick = e => { const b = e.target.closest("[data-t]"); if (b) setTab
 document.addEventListener("click", e => { const a = e.target.closest("[data-go]"); if (a) setTab(a.dataset.go); });
 ["q","sort","fdub","fstatus"].forEach(id => $(id).addEventListener("input", renderShows));
 $("nq").addEventListener("input", renderNews);
+$("ndate").addEventListener("input", renderNews);
 $("nchips").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; nfilter = b.dataset.f; $("nchips").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b)); renderNews(); };
 
 async function patch(id, p) {

@@ -208,8 +208,10 @@ page = f'''<!doctype html>
         <div id="newsView" hidden>
           <div class="tools">
             <input type="search" id="nq" placeholder="Search news" aria-label="Search news">
+            <select id="ndate" aria-label="News date"><option value="">Any date</option></select>
             <div class="chips" id="nchips"></div>
           </div>
+          <p class="recnote" id="nupdated"></p>
           <div class="news" id="news"></div>
         </div>
         <div class="foot">
