@@ -187,7 +187,7 @@ function renderNews() {
 }
 
 /* ---------- automatic recommendations (AniList, worked out in the browser from your own lists) ---------- */
-const REC_KEY = "at-recs-v1", REC_HIDE = "at-recs-hidden";
+const REC_KEY = "at-recs-v2", REC_HIDE = "at-recs-hidden";
 let recs = ls.get(REC_KEY, null), recBusy = false, recErr = "";
 const hiddenRecs = () => new Set(ls.get(REC_HIDE, []));
 const recTitle = m => m.title.english || m.title.romaji;
@@ -230,8 +230,40 @@ async function loadRecs(force) {
         }
       });
     }
-    const items = [...tally.values()].filter(x => !seen.has(x.id) && x.format !== "MUSIC")
-      .sort((a, b) => b.score - a.score || (b.averageScore || 0) - (a.averageScore || 0)).slice(0, 40);
+    // Roll later seasons up to the show's first season, so "Season 5" becomes the show itself.
+    const al = async (query, variables) => {
+      const r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query, variables }) });
+      if (!r.ok) throw new Error(r.status === 429 ? "AniList is busy, try again in a minute" : "AniList error " + r.status);
+      return (await r.json()).data?.Page?.media || [];
+    };
+    const parent = new Map(); // id -> prequel id
+    let todo = [...new Set([...tally.keys(), ...seen])];
+    for (let round = 0; round < 8 && todo.length; round++) {
+      const next = [];
+      for (let i = 0; i < todo.length; i += 50) {
+        const media = await al("query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){id relations{edges{relationType node{id type}}}}}}", { ids: todo.slice(i, i + 50) });
+        for (const m of media) {
+          const pre = (m.relations?.edges || []).find(e => (e.relationType === "PREQUEL" || e.relationType === "PARENT") && e.node.type === "ANIME");
+          if (pre && !parent.has(m.id) && pre.node.id !== m.id) { parent.set(m.id, pre.node.id); if (!parent.has(pre.node.id)) next.push(pre.node.id); }
+        }
+      }
+      todo = [...new Set(next)];
+    }
+    const rootOf = id => { const path = new Set([id]); while (parent.has(id) && !path.has(parent.get(id))) { id = parent.get(id); path.add(id); } return id; };
+    const seenRoots = new Set([...seen].map(rootOf));
+    const merged = new Map();
+    for (const x of tally.values()) {
+      const root = rootOf(x.id);
+      if (seen.has(x.id) || seenRoots.has(root) || x.format === "MUSIC") continue;
+      const t = merged.get(root) || { rootId: root, score: 0, because: [], best: x };
+      t.score += x.score; x.because.forEach(b => t.because.includes(b) || t.because.push(b));
+      merged.set(root, t);
+    }
+    const top = [...merged.values()].sort((a, b) => b.score - a.score).slice(0, 40);
+    const need = top.filter(t => t.rootId !== t.best.id).map(t => t.rootId), info = new Map();
+    for (let i = 0; i < need.length; i += 50) for (const m of await al(`query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){${F}}}}`, { ids: need.slice(i, i + 50) })) info.set(m.id, m);
+    const items = top.map(t => ({ ...(info.get(t.rootId) || t.best), score: t.score, because: t.because }))
+      .sort((a, b) => b.score - a.score || (b.averageScore || 0) - (a.averageScore || 0));
     recs = { sig, at: Date.now(), items }; ls.set(REC_KEY, recs);
   } catch (e) { recErr = e.message || String(e); }
   recBusy = false;
