@@ -125,3 +125,8 @@ details.sub .scores{margin-top:6px}
 .recnote{grid-column:1/-1;margin:0;font-size:.88rem;color:var(--muted)}
 /* all five tabs visible on phones: wrap instead of scrolling sideways */
 @media(max-width:700px){nav.tabs{flex-wrap:wrap;overflow:visible;gap:0 2px}nav.tabs button{padding:12px 10px 10px;font-size:.74rem;letter-spacing:.06em}}
+/* long show names wrap instead of widening the page (iPhone zooms out when anything is wider than the screen) */
+.badge{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.item,.item>div,.card{min-width:0}
+.item h3,.card h3{overflow-wrap:anywhere}
+#tracker{overflow-x:clip}
