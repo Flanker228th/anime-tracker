@@ -195,6 +195,11 @@ page = f'''<!doctype html>
         <nav class="tabs" id="tabs" role="tablist"></nav>
         <div class="shelfbar" id="shelfbar" aria-hidden="true"></div>
         <div id="showView">
+          <div class="newswrap" id="tabhead"><img class="news-art" id="tabArt" alt="" loading="lazy" hidden><div class="head newshead">
+            <p class="label"><b id="thNum">02</b> &nbsp;/&nbsp; <span id="thKick"></span></p>
+            <h2 id="thTitle"></h2>
+            <p class="label" id="thSub"></p>
+          </div></div>
           <div class="tools">
             <input type="search" id="q" placeholder="Search titles" aria-label="Search titles">
             <select id="sort" aria-label="Sort by"></select>
@@ -206,8 +211,8 @@ page = f'''<!doctype html>
           <div class="grid" id="grid"></div>
         </div>
         <div id="newsView" hidden>
-          <div class="newswrap"><img class="news-art" src="images/roster/redress-cut.webp" alt="" width="550" height="1000" loading="lazy"><div class="head newshead">
-            <p class="label"><b>02</b> &nbsp;/&nbsp; Intel</p>
+          <div class="newswrap hasart"><img class="news-art" src="images/roster/redress-cut.webp" alt="" width="550" height="1000" loading="lazy"><div class="head newshead">
+            <p class="label"><b>06</b> &nbsp;/&nbsp; Intel</p>
             <h2>The news</h2>
             <p class="label">New seasons, airing dates and dub news for the shows on your lists</p>
           </div></div>

@@ -309,8 +309,25 @@ $("grid").addEventListener("click", async e => {
   }
 });
 
+/* per-tab heading; art: [file, width, height] once Flanker picks a pinup for that tab */
+const TAB_HEADS = {
+  watched:  { n: "02", kick: "Finished", title: "Watched", sub: "Every show you've finished, with your ratings and dub notes" },
+  watching: { n: "03", kick: "In progress", title: "Watching", sub: "What you're in the middle of right now" },
+  want:     { n: "04", kick: "Up next", title: "Want to watch", sub: "Your backlog, ready when you are" },
+  rec:      { n: "05", kick: "Picked for you", title: "Recommended", sub: "Shows the site thinks you'll like, based on what you watch" },
+};
+function renderTabHead() {
+  const h = TAB_HEADS[tab]; if (!h) return;
+  $("thNum").textContent = h.n; $("thKick").textContent = h.kick; $("thTitle").textContent = h.title; $("thSub").textContent = h.sub;
+  const img = $("tabArt");
+  if (h.art) { img.src = "images/roster/" + h.art[0]; img.width = h.art[1]; img.height = h.art[2]; img.hidden = false; }
+  else { img.hidden = true; img.removeAttribute("src"); }
+  $("tabhead").classList.toggle("hasart", !!h.art);
+}
+
 function render() {
   renderHeader();
+  renderTabHead();
   $("showView").hidden = tab === "news";
   $("newsView").hidden = tab !== "news";
   tab === "news" ? renderNews() : renderShows();
