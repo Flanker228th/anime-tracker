@@ -658,12 +658,23 @@ if (!sb) {
 }
 })();
 
-/* emblem pop-up test: pop the skull and pinups in once the section is on screen */
+/* emblem section test: pinups slide in from the sides as the section scrolls by */
 (() => {
   const em = document.querySelector(".emblem-pin.popup");
-  if (!em) return;
-  const pop = () => { em.classList.add("popped"); dispatchEvent(new Event("scroll")); };
-  if (!("IntersectionObserver" in window)) return pop();
-  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); pop(); } }, { threshold: 0.35 });
-  io.observe(em);
+  if (!em || !document.documentElement.classList.contains("motion")) return;
+  const stage = em.querySelector(".emblem-stage");
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  let queued = false;
+  const draw = () => {
+    queued = false;
+    const r = em.getBoundingClientRect();
+    const p = clamp(-r.top / Math.max(1, em.offsetHeight - stage.offsetHeight) * 1.0 + 0.35);
+    const l = ease(clamp(p / 0.45)), rr = ease(clamp((p - 0.25) / 0.45));
+    em.style.setProperty("--pl", (1 - l).toFixed(3));
+    em.style.setProperty("--pr", (1 - rr).toFixed(3));
+    em.style.setProperty("--cap", clamp((p - 0.6) / 0.2).toFixed(2));
+  };
+  const req = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+  addEventListener("scroll", req, { passive: true }); addEventListener("resize", req); draw();
 })();

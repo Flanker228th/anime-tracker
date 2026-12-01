@@ -649,7 +649,7 @@ footer ul a:hover{color:var(--accent)}
 #intro.out{opacity:0;pointer-events:none}
 html.intro-on,html.intro-on body{overflow:hidden}
 </style>
-<link rel="stylesheet" href="tracker.css?v=2ab4da46">
+<link rel="stylesheet" href="tracker.css?v=2171e922">
 </head>
 <body>
 
@@ -987,7 +987,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
     var outExpo=function(t){return t>=1?1:1-Math.pow(2,-10*t);}, inCubic=function(t){return t*t*t;};
     function place(g,x,y,sc,op){g.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+') translate(640 620.5) scale('+sc.toFixed(3)+') translate(-640 -620.5)');g.style.opacity=op.toFixed(2);}
     function drawEmblem(){
-      var p=em.classList.contains('popup')?(em.classList.contains('popped')?1:0):pinProgress(em,emStage);
+      var p=em.classList.contains('popup')?1:pinProgress(em,emStage);
       ring.setAttribute('transform','rotate('+(p*120).toFixed(2)+' 640 620.5)');
       var s=ease(clamp(p/.18));                    place(parts.skull,0,0,.55+.45*s,s);
       var a=outExpo(clamp((p-.2)/.16)),  ka=1-a;   place(parts.blasterA,-880*ka,950*ka,1,a>0?1:0);
@@ -1242,6 +1242,6 @@ html.intro-on,html.intro-on body{overflow:hidden}
 </script>
 <script src="config.js?v=e3437c78"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.99.3/dist/umd/supabase.js"></script>
-<script src="app.js?v=57fd463c"></script>
+<script src="app.js?v=7a123713"></script>
 </body>
 </html>

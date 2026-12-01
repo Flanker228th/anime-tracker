@@ -88,7 +88,7 @@ EMBLEM_POPUP = True
 if EMBLEM_POPUP:
     a = "var p=pinProgress(em,emStage);"
     assert a in motion, a
-    motion = motion.replace(a, "var p=em.classList.contains('popup')?(em.classList.contains('popped')?1:0):pinProgress(em,emStage);")
+    motion = motion.replace(a, "var p=em.classList.contains('popup')?1:pinProgress(em,emStage);")
     emblem = emblem.replace('<section class="emblem-pin"', '<section class="emblem-pin popup"', 1)
     a = '<p class="emblem-cap label">'
     assert a in emblem
