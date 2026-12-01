@@ -125,6 +125,7 @@ page = f'''<!doctype html>
 {nav}<main id="top">
   <section class="hero" id="hero">
     <canvas class="blot" aria-hidden="true"></canvas>
+    <img class="hero-logo" src="images/roster/elf.webp" alt="" width="720" height="740">
     <div class="wrap">
       <p class="label grid-ref">WATCH LOG<br>SEASON BY SEASON</p>
       <p class="label"><b>228th</b> off duty &nbsp;·&nbsp; Crunchyroll, HIDIVE &amp; beyond</p>
