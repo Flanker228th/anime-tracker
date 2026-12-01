@@ -114,7 +114,7 @@ page = f'''<!doctype html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 {style}
-<link rel="stylesheet" href="tracker.css">
+<link rel="stylesheet" href="tracker.css?v={{VER_CSS}}">
 </head>
 <body>
 
@@ -233,12 +233,17 @@ page = f'''<!doctype html>
 <script>{bigword}</script>
 <div id="px" aria-hidden="true"><canvas></canvas><div class="px-load"><div class="px-label"></div><div class="px-bar"><i></i></div><div class="px-pct">000%</div></div></div>
 <script>{tap}</script>
-<script src="config.js"></script>
+<script src="config.js?v={{VER_CFG}}"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.99.3/dist/umd/supabase.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v={{VER_JS}}"></script>
 </body>
 </html>
 '''
+# cache-busting: phones keep old copies of tracker.css / app.js, so version them by content
+import hashlib, os
+_root = os.path.dirname(os.path.abspath(OUT))
+_v = lambda f: hashlib.sha1(open(os.path.join(_root, f), 'rb').read()).hexdigest()[:8]
+page = page.replace('{VER_CSS}', _v('tracker.css')).replace('{VER_JS}', _v('app.js')).replace('{VER_CFG}', _v('config.js'))
 # pixel-wipe label: a link's data-wipe text wins over its button text
 old = "var t=(a._orig||a.textContent||'')"
 assert old in page, 'wipe label code not found'

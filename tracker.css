@@ -120,3 +120,6 @@ details.sub .scores{margin-top:6px}
 .apphead .head{position:relative;z-index:1}
 .apphead-art{position:absolute;right:0;bottom:-4px;height:min(260px,30svh);width:auto;z-index:0;pointer-events:none;filter:drop-shadow(0 14px 30px rgba(179,20,27,.3))}
 @media(max-width:700px){.apphead-art{right:2vw;bottom:auto;top:-4px;height:min(150px,19svh)}}
+/* automatic picks */
+.because{margin:0;font-size:.9rem;color:var(--soft)}
+.recnote{grid-column:1/-1;margin:0;font-size:.88rem;color:var(--muted)}

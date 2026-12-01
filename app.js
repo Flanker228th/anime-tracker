@@ -98,6 +98,7 @@ function newsTags(n) {
 
 function renderHeader() {
   const c = Object.fromEntries(LISTS.map(([k]) => [k, shows.filter(s => s.list === k).length]));
+  c.rec += visibleRecs().length;
   const short = { watched:"Watched", watching:"Watching now", want:"On the watchlist", rec:"Picked for you" };
   $("counts").innerHTML = LISTS.map(([k]) => `<div class="stat"><strong>${c[k]}</strong><span class="label">${short[k]}</span></div>`).join("");
   const tot = shows.length || 1, col = { watched:"#e2333b", watching:"#9aa8ff", want:"#e8b04b", rec:"#8e8e93" };
@@ -131,7 +132,7 @@ const EMPTY = {
   watched: ["Your shelf is empty", "Add shows one at a time, or use Import list at the bottom to bring in a whole history at once."],
   watching: ["Nothing in progress", "Shows you're partway through land here."],
   want: ["No watchlist yet", "Add what's on your Crunchyroll or HIDIVE watchlist so it's all in one place."],
-  rec: ["No recommendations yet", "Recommendations you import or add show up here, with the reason for each."]
+  rec: ["No picks yet", "Picks show up here automatically, based on what you watch and rate."]
 };
 
 function renderShows() {
@@ -139,6 +140,7 @@ function renderShows() {
   const list = shows.filter(s => s.list === tab && (!q || norm(s.title).includes(q)) && (!fd || s.dub === fd) && (!fs || s.status === fs));
   const key = s => srt === "title" ? norm(s.title) : srt === "mine" ? -(avgRating(s) ?? -1) : srt === "updated" ? -Date.parse(s.updated_at || 0) : -((s.scores || {})[srt] ?? -1);
   list.sort((a,b) => { const x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : 0; });
+  if (tab === "rec") { renderRecs(list); return; }
   if (!list.length) {
     const msg = shows.some(s => s.list === tab) ? ["Nothing matches", "Try clearing the search or filters."] : EMPTY[tab];
     $("grid").innerHTML = `<div class="empty"><h2>${msg[0]}</h2><p>${msg[1]}</p></div>`;
@@ -163,6 +165,97 @@ function renderNews() {
     <div class="badges">${n.tags.map(t => `<span class="badge">${esc(label(t))}</span>`).join("")}${(n.shows || []).map(t => `<span class="badge dub">${esc(t)}</span>`).join("")}</div>
   </div></div>`).join("");
 }
+
+/* ---------- automatic recommendations (AniList, worked out in the browser from your own lists) ---------- */
+const REC_KEY = "at-recs-v1", REC_HIDE = "at-recs-hidden";
+let recs = ls.get(REC_KEY, null), recBusy = false, recErr = "";
+const hiddenRecs = () => new Set(ls.get(REC_HIDE, []));
+const recTitle = m => m.title.english || m.title.romaji;
+const ownTitles = () => new Set(shows.map(s => norm(s.title)));
+function visibleRecs() {
+  if (!recs?.items) return [];
+  const own = ownTitles(), hid = hiddenRecs();
+  return recs.items.filter(m => !hid.has(m.id) && !own.has(norm(m.title.english)) && !own.has(norm(m.title.romaji)));
+}
+// Shows the picks are based on: best rated first, then watched, then watching.
+function recSources() {
+  const w = s => (avgRating(s) ?? (s.list === "watched" ? 7 : 6));
+  return shows.filter(s => s.list === "watched" || s.list === "watching").sort((a, b) => w(b) - w(a)).slice(0, 18);
+}
+async function loadRecs(force) {
+  const src = recSources();
+  if (!src.length || recBusy) return;
+  const sig = src.map(s => norm(s.title) + ":" + (avgRating(s) ?? "")).join("|");
+  if (!force && recs && recs.sig === sig && Date.now() - recs.at < 3 * 86400000) return;
+  recBusy = true; recErr = ""; if (tab === "rec") renderShows();
+  const F = "id title{english romaji} siteUrl format status episodes averageScore genres coverImage{medium} externalLinks{site}";
+  const tally = new Map(), seen = new Set();
+  try {
+    for (let i = 0; i < src.length; i += 6) {
+      const part = src.slice(i, i + 6);
+      const query = `query(${part.map((_, j) => `$s${j}:String`).join(",")}){${part.map((_, j) => `m${j}:Media(search:$s${j},type:ANIME){id recommendations(sort:RATING_DESC,perPage:10){nodes{rating mediaRecommendation{${F}}}}}`).join(" ")}}`;
+      const r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query, variables: Object.fromEntries(part.map((s, j) => [`s${j}`, s.title])) }) });
+      if (!r.ok) throw new Error(r.status === 429 ? "AniList is busy, try again in a minute" : "AniList error " + r.status);
+      const j = await r.json();
+      part.forEach((s, k) => {
+        const m = j.data?.[`m${k}`]; if (!m) return;
+        seen.add(m.id);
+        const weight = (avgRating(s) ?? (s.list === "watched" ? 7 : 6)) / 10;
+        for (const n of m.recommendations?.nodes || []) {
+          const x = n.mediaRecommendation; if (!x || n.rating <= 0) continue;
+          const t = tally.get(x.id) || { ...x, score: 0, because: [] };
+          t.score += weight * (1 + Math.log1p(n.rating));
+          if (!t.because.includes(s.title)) t.because.push(s.title);
+          tally.set(x.id, t);
+        }
+      });
+    }
+    const items = [...tally.values()].filter(x => !seen.has(x.id) && x.format !== "MUSIC")
+      .sort((a, b) => b.score - a.score || (b.averageScore || 0) - (a.averageScore || 0)).slice(0, 40);
+    recs = { sig, at: Date.now(), items }; ls.set(REC_KEY, recs);
+  } catch (e) { recErr = e.message || String(e); }
+  recBusy = false;
+  if (!$("appView").hidden) render();
+}
+const FORMAT = { TV: "TV", TV_SHORT: "TV short", MOVIE: "Movie", OVA: "OVA", ONA: "ONA", SPECIAL: "Special" };
+const ALSTATUS = { FINISHED: ["completed", "Finished"], RELEASING: ["ongoing", "Airing"], NOT_YET_RELEASED: ["announced", "Coming soon"], HIATUS: ["nonews", "On hiatus"], CANCELLED: ["nonews", "Cancelled"] };
+function recCard(m) {
+  const sites = [...new Set((m.externalLinks || []).map(l => l.site).filter(x => /crunchyroll|hidive|netflix|hulu|prime|disney/i.test(x)))];
+  const st = ALSTATUS[m.status] || ["", ""];
+  return `<article class="card" data-list="rec">
+    <div class="chead"><h3>${esc(recTitle(m))}</h3>${m.averageScore ? `<span class="rank" title="AniList average score">${(m.averageScore / 10).toFixed(1)}</span>` : ""}</div>
+    <div class="badges">${st[1] ? `<span class="badge st-${st[0]}">${st[1]}</span>` : ""}${FORMAT[m.format] ? `<span class="badge">${FORMAT[m.format]}${m.episodes ? ` · ${m.episodes} ep` : ""}</span>` : ""}${sites.map(x => `<span class="badge${/crunchy/i.test(x) ? " cr" : /hidive/i.test(x) ? " hd" : ""}">${esc(x)}</span>`).join("")}</div>
+    <p class="because">Because you watched ${m.because.slice(0, 3).map(t => `<b>${esc(t)}</b>`).join(", ")}${m.because.length > 3 ? ` and ${m.because.length - 3} more` : ""}</p>
+    <details class="more"><summary>${esc((m.genres || []).slice(0, 4).join(" · ") || "More")}</summary>
+      <div class="cardfoot"><button class="btn" data-recadd="${m.id}">Add to Want to watch</button><button class="btn ghost" data-rechide="${m.id}">Not for me</button>${/^https:\/\//.test(m.siteUrl || "") ? `<a class="linkbtn" href="${esc(m.siteUrl)}" target="_blank" rel="noopener">AniList</a>` : ""}</div>
+    </details>
+  </article>`;
+}
+function renderRecs(manual) {
+  const q = norm($("q").value);
+  const auto = visibleRecs().filter(m => !q || norm(recTitle(m)).includes(q));
+  const src = recSources();
+  let head = "";
+  if (!src.length) head = `<div class="empty"><h2>Nothing to go on yet</h2><p>Add shows to Watched or Watching and rate a few seasons. Picks show up here based on what you like.</p></div>`;
+  else if (recBusy && !auto.length) head = `<div class="empty"><h2>Finding picks…</h2><p>Checking what fans of your top shows watched next.</p></div>`;
+  else if (recErr && !auto.length) head = `<div class="empty"><h2>Couldn't load picks</h2><p>${esc(recErr)}. <button class="linkbtn" data-recrefresh>Try again</button></p></div>`;
+  const note = src.length ? `<p class="recnote">Picked from AniList fans of your ${Math.min(src.length, 18)} best-rated shows. Rate more seasons to sharpen them. <button class="linkbtn" data-recrefresh>${recBusy ? "Refreshing…" : "Refresh"}</button></p>` : "";
+  $("grid").innerHTML = note + head + manual.map(card).join("") + auto.map(recCard).join("");
+}
+$("grid").addEventListener("click", async e => {
+  const add = e.target.closest("[data-recadd]"), hide = e.target.closest("[data-rechide]"), ref = e.target.closest("[data-recrefresh]");
+  if (ref) { loadRecs(true); return; }
+  if (hide) { const h = ls.get(REC_HIDE, []); h.push(+hide.dataset.rechide); ls.set(REC_HIDE, h.slice(-500)); render(); return; }
+  if (add) {
+    const m = (recs?.items || []).find(x => x.id === +add.dataset.recadd); if (!m) return;
+    add.disabled = true;
+    const site = (m.externalLinks || []).map(l => l.site).find(x => /crunchyroll|hidive/i.test(x)) || "";
+    try {
+      const [row] = await store.add([{ title: recTitle(m), list: "want", status: (ALSTATUS[m.status] || ["completed"])[0], platform: site, reason: "Picked for you because you watched " + m.because.slice(0, 3).join(", ") }]);
+      shows.push(row); render(); say(`Added ${recTitle(m)} to Want to watch.`);
+    } catch (err) { add.disabled = false; say("Couldn't add it: " + err.message); }
+  }
+});
 
 function render() {
   renderHeader();
@@ -470,7 +563,7 @@ async function enterApp(email) {
   $("who").textContent = email ? "Signed in // " + email : "Preview mode // saved in this browser only";
   $("signOut").hidden = !sb;
   render();
-  try { shows = await store.load(); render(); } catch (e) { fail("load your shows", e); }
+  try { shows = await store.load(); render(); loadRecs(); } catch (e) { fail("load your shows", e); }
 }
 
 async function setNewPassword() {
