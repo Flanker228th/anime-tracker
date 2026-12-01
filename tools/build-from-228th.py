@@ -82,6 +82,17 @@ motion = '(function(){\n  function pad(n){return (n<10?"0":"")+n;}\n' + motion
 motion = re.sub(r"    var pin=document.getElementById\('growth'\).*?var cur=-1, queued=false;", "    var queued=false;", motion, flags=re.S)
 motion = re.sub(r"      var pr=pin.getBoundingClientRect\(\).*?\n      }\n    }\n    function req", "    }\n    function req", motion, flags=re.S)
 assert 'growth' not in motion and 'pin-n' not in motion, 'growth pin still referenced'
+# pop-up test (2026-12-01): pinups pop in beside the emblem instead of the long scroll build.
+# To go back to the scroll build, set EMBLEM_POPUP = False and rebuild.
+EMBLEM_POPUP = True
+if EMBLEM_POPUP:
+    a = "var p=pinProgress(em,emStage);"
+    assert a in motion, a
+    motion = motion.replace(a, "var p=em.classList.contains('popup')?(em.classList.contains('popped')?1:0):pinProgress(em,emStage);")
+    emblem = emblem.replace('<section class="emblem-pin"', '<section class="emblem-pin popup"', 1)
+    a = '<p class="emblem-cap label">'
+    assert a in emblem
+    emblem = emblem.replace(a, '<img class="pop pop-l" src="images/roster/redress-cut.webp" alt="" width="550" height="1000" loading="lazy"><img class="pop pop-r" src="images/roster/twilek-stand-cut.webp" alt="" width="440" height="1000" loading="lazy">\n      ' + a, 1)
 smooth = script_with('Smooth mouse-wheel scrolling')
 bigword = script_with('Footer wordmark')
 tap = script_with('Tap effects:').replace("'228th Black Skulls Corps'", "'228th Anime Tracker'")

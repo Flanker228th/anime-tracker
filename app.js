@@ -657,3 +657,13 @@ if (!sb) {
   });
 }
 })();
+
+/* emblem pop-up test: pop the skull and pinups in once the section is on screen */
+(() => {
+  const em = document.querySelector(".emblem-pin.popup");
+  if (!em) return;
+  const pop = () => { em.classList.add("popped"); dispatchEvent(new Event("scroll")); };
+  if (!("IntersectionObserver" in window)) return pop();
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); pop(); } }, { threshold: 0.35 });
+  io.observe(em);
+})();
