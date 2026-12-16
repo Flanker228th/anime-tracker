@@ -1,6 +1,6 @@
 # 228th Anime Tracker
 
-Track the anime you've watched, rate every season, score shows for fan service, romance, comedy and more, and follow news for the shows on your lists. Everyone gets their own account and private list.
+Track the anime you've watched, rate every season, score shows for fan service, romance, comedy, dark fantasy, car culture and more, and rank your shows by any of them, and follow news for the shows on your lists. Everyone gets their own account and private list.
 
 Static site for GitHub Pages, with sign-in and storage from [Supabase](https://supabase.com) (free tier).
 

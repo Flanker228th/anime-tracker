@@ -3,7 +3,7 @@
 
 
 const LISTS = [["watched","Watched"],["watching","Watching"],["want","Want to watch"],["rec","Recommended"]];
-const CATS = [["fanservice","Fan service"],["romance","Romance"],["comedy","Comedy"],["action","Action"],["drama","Drama"],["mystery","Mystery"],["horror","Horror"],["sliceoflife","Slice of life"]];
+const CATS = [["fanservice","Fan service"],["romance","Romance"],["comedy","Comedy"],["action","Action"],["drama","Drama"],["mystery","Mystery"],["horror","Horror"],["sliceoflife","Slice of life"],["darkfantasy","Dark fantasy"],["carculture","Car culture"]];
 const STATUS = {completed:"Completed",ongoing:"Ongoing",announced:"New season announced",nonews:"No news of more"};
 const DUB = {yes:"Dubbed",partial:"Partly dubbed",no:"Sub only",unknown:"Dub unknown"};
 const NEWSF = [["all","All"],["watched","Watched"],["watching","Watching"],["want","My list"],["rec","Recommended"],["general","General"]];
@@ -78,7 +78,7 @@ const say = m => { $("status").textContent = m; };
 const fail = (what, e) => say(`Couldn't ${what}: ${e?.message || "unknown error"}`);
 
 /* ---------- rendering ---------- */
-$("sort").innerHTML = [["title","Sort: title"],["mine","Sort: my rating"],["updated","Sort: recently changed"],...CATS.map(([k,n]) => [k, "Sort: most " + n.toLowerCase()])].map(([v,t]) => `<option value="${v}">${t}</option>`).join("");
+$("sort").innerHTML = [["title","Sort: title"],["mine","Sort: my rating"],["updated","Sort: recently changed"],...CATS.map(([k,n]) => [k, "Rank by " + n.toLowerCase()])].map(([v,t]) => `<option value="${v}">${t}</option>`).join("");
 $("fstatus").innerHTML += Object.entries(STATUS).map(([k,v]) => `<option value="${k}">${v}</option>`).join("");
 $("nchips").innerHTML = NEWSF.map(([k,n]) => `<button class="chip" data-f="${k}" aria-pressed="${k === "all"}">${n}</button>`).join("");
 
@@ -106,7 +106,7 @@ function renderHeader() {
   $("tabs").innerHTML = [...LISTS.map(([k,n]) => [k, n, c[k]]), ["news","News",news.length]].map(([k,n,x]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${n}<small>${x}</small></button>`).join("");
 }
 
-function card(s) {
+function card(s, place = 0) {
   const sc = s.scores || {}, r = avgRating(s), seasons = s.seasons || [];
   const rows = CATS.filter(([k]) => typeof sc[k] === "number").map(([k,n]) => `<span>${n}</span><span class="bar"><i style="width:${sc[k] * 10}%"></i></span><b>${sc[k]}</b>`).join("");
   const top = CATS.filter(([k]) => sc[k] > 0).sort((a, b) => sc[b[0]] - sc[a[0]]).slice(0, 3).map(([k, n]) => `${esc(n)} ${sc[k]}`).join(" · ");
@@ -116,7 +116,7 @@ function card(s) {
   const rated = seasons.filter(x => typeof x.rating === "number").length;
   const hint = [rows ? "Stats" : "", seasons.length ? `${seasons.length} season${seasons.length === 1 ? "" : "s"}` : "", s.notes || s.reason ? "Notes" : ""].filter(Boolean).join(" · ") || "Edit";
   return `<article class="card" data-list="${esc(s.list)}">
-    <div class="chead"><h3>${esc(s.title)}</h3>${r !== null ? `<span class="rank" title="My average, ${rated} season${rated === 1 ? "" : "s"} rated">${r.toFixed(1)}</span>` : ""}</div>
+    <div class="chead">${place ? `<span class="place" title="Rank by ${esc(CATS.find(([k]) => k === $("sort").value)?.[1] || "")}">#${place}</span>` : ""}<h3>${esc(s.title)}</h3>${r !== null ? `<span class="rank" title="My average, ${rated} season${rated === 1 ? "" : "s"} rated">${r.toFixed(1)}</span>` : ""}</div>
     <div class="badges"><span class="badge dub">${DUB[s.dub] || DUB.unknown}</span><span class="badge st-${esc(s.status)}">${STATUS[s.status] || "Status unknown"}</span>${s.platform ? `<span class="badge${/crunchy/i.test(s.platform) ? " cr" : /hidive/i.test(s.platform) ? " hd" : ""}">${esc(s.platform)}</span>` : ""}</div>
     <details class="more"${statsOpen ? " open" : ""}><summary>${esc(hint)}</summary>
       ${s.reason ? `<p class="reason">${esc(s.reason)}</p>` : ""}
@@ -146,7 +146,9 @@ function renderShows() {
     $("grid").innerHTML = `<div class="empty"><h2>${msg[0]}</h2><p>${msg[1]}</p></div>`;
     return;
   }
-  $("grid").innerHTML = list.map(card).join("");
+  const byCat = CATS.some(([k]) => k === srt);
+  let n = 0;
+  $("grid").innerHTML = list.map(s => { const v = (s.scores || {})[srt]; return card(s, byCat && v > 0 ? ++n : 0); }).join("");
 }
 
 /* News dates: a pick list of the days that have news, and when the next update lands in the viewer's own time. */
