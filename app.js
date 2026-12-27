@@ -2,11 +2,11 @@
 "use strict";
 
 
-const LISTS = [["watched","Watched"],["caughtup","Caught up"],["watching","Watching"],["want","Want to watch"],["rec","Recommended"]];
+const LISTS = [["watched","Watched"],["caughtup","On standby"],["watching","Watching"],["want","Want to watch"],["rec","Recommended"]];
 const CATS = [["fanservice","Fan service"],["romance","Romance"],["comedy","Comedy"],["action","Action"],["drama","Drama"],["mystery","Mystery"],["horror","Horror"],["sliceoflife","Slice of life"]];
 const STATUS = {completed:"Completed",ongoing:"Ongoing",announced:"New season announced",nonews:"No news of more"};
 const DUB = {yes:"Dubbed",partial:"Partly dubbed",no:"Sub only",unknown:"Dub unknown"};
-const NEWSF = [["all","All"],["watched","Watched"],["caughtup","Caught up"],["watching","Watching"],["want","My list"],["rec","Recommended"],["general","General"]];
+const NEWSF = [["all","All"],["watched","Watched"],["caughtup","On standby"],["watching","Watching"],["want","My list"],["rec","Recommended"],["general","General"]];
 const TABS = ["watched","caughtup","watching","want","rec","news"];
 
 const $ = id => document.getElementById(id);
@@ -37,8 +37,8 @@ const clean = s => ({
   seasons: Array.isArray(s.seasons) ? s.seasons.slice(0, 60).map(x => ({ name: String(x?.name || "Season").slice(0, 80), rating: typeof x?.rating === "number" ? Math.max(1, Math.min(10, Math.round(x.rating))) : null })) : []
 });
 
-// The database only takes lists it knows. Until supabase/caught-up.sql has been run there, it turns Caught up away (code 23514).
-const dbError = e => e.code === "23514" ? new Error("Caught up isn't switched on in the database yet. Run supabase/caught-up.sql in Supabase once.") : e;
+// The database only takes lists it knows. Until supabase/caught-up.sql has been run there, it turns the On standby list (stored as "caughtup") away (code 23514).
+const dbError = e => e.code === "23514" ? new Error("On standby isn't switched on in the database yet. Run supabase/caught-up.sql in Supabase once.") : e;
 const store = sb ? {
   async load() {
     const { data, error } = await sb.from("shows").select("*").order("title");
@@ -101,7 +101,7 @@ function newsTags(n) {
 function renderHeader() {
   const c = Object.fromEntries(LISTS.map(([k]) => [k, shows.filter(s => s.list === k).length]));
   c.rec += visibleRecs().length;
-  const short = { watched:"Watched", caughtup:"Caught up", watching:"Watching now", want:"On the watchlist", rec:"Picked for you" };
+  const short = { watched:"Watched", caughtup:"On standby", watching:"Watching now", want:"On the watchlist", rec:"Picked for you" };
   $("counts").innerHTML = LISTS.map(([k]) => `<div class="stat"><strong>${c[k]}</strong><span class="label">${short[k]}</span></div>`).join("");
   const tot = shows.length || 1, col = { watched:"#e2333b", caughtup:"#4fc3a1", watching:"#9aa8ff", want:"#e8b04b", rec:"#8e8e93" };
   $("shelfbar").innerHTML = shows.length ? LISTS.map(([k]) => `<i style="width:${c[k] / tot * 100}%;background:${col[k]}"></i>`).join("") : "";
@@ -137,7 +137,7 @@ function card(s) {
 
 const EMPTY = {
   watched: ["Your shelf is empty", "Add shows one at a time, or use Import list at the bottom to bring in a whole history at once."],
-  caughtup: ["Nothing to wait on", "Shows you've seen every episode of so far, with more on the way, go here. Use Move to… on a show to put it here."],
+  caughtup: ["Nothing on standby", "Finished a season and not ready to start the next one? Use Move to… on the show to keep it here until you are."],
   watching: ["Nothing in progress", "Shows you're partway through land here."],
   want: ["No watchlist yet", "Add what's on your Crunchyroll or HIDIVE watchlist so it's all in one place."],
   rec: ["No picks yet", "Picks show up here automatically, based on what you watch and rate."]
@@ -205,7 +205,7 @@ function visibleRecs() {
   const own = ownTitles(), hid = hiddenRecs();
   return recs.items.filter(m => !hid.has(m.id) && !own.has(norm(m.title.english)) && !own.has(norm(m.title.romaji)));
 }
-// Shows the picks are based on: best rated first, then watched and caught up, then watching.
+// Shows the picks are based on: best rated first, then watched and on standby, then watching.
 function recSources() {
   const w = s => (avgRating(s) ?? (s.list === "watching" ? 6 : 7));
   return shows.filter(s => ["watched", "caughtup", "watching"].includes(s.list)).sort((a, b) => w(b) - w(a)).slice(0, 18);
@@ -320,7 +320,7 @@ $("grid").addEventListener("click", async e => {
 /* per-tab heading; art: [file, width, height] once Flanker picks a pinup for that tab */
 const TAB_HEADS = {
   watched:  { n: "02", kick: "Finished", title: "Watched", sub: "Every show you've finished, with your ratings and dub notes", art: ["yor-2.webp", 720, 740] },
-  caughtup: { n: "03", kick: "Waiting on episodes", title: "Caught up", sub: "You've seen everything out so far, and more is coming" },
+  caughtup: { n: "03", kick: "Next season", title: "On standby", sub: "Finished the last season, parked here until you start the new one" },
   watching: { n: "04", kick: "In progress", title: "Watching", sub: "What you're in the middle of right now", art: ["frieren-2.webp", 720, 740] },
   want:     { n: "05", kick: "Up next", title: "Want to watch", sub: "Your backlog, ready when you are", art: ["power.webp", 720, 740] },
   rec:      { n: "06", kick: "Picked for you", title: "Recommended", sub: "Shows the site thinks you'll like, based on what you watch", art: ["reze.webp", 720, 740] },
@@ -443,7 +443,7 @@ const listOf = v => {
   const t = norm(v);
   if (!t) return "";
   if (/^(rec|recs|recommend|recommended|recommendation|recommendations|suggested)/.test(t)) return "rec";
-  if (/(caught ?up|up to date|waiting (for|on))/.test(t)) return "caughtup";
+  if (/(stand ?by|caught ?up|up to date|waiting (for|on))/.test(t)) return "caughtup";
   if (/(plan|want|wish|watch ?list|my list|queue|backlog|to watch|ptw|not started)/.test(t)) return "want";
   if (/(currently|watching|in progress|on hold|paused|ongoing for me|started|airing for me)/.test(t)) return "watching";
   if (/(watched|completed|complete|finished|done|seen|dropped)/.test(t)) return "watched";
@@ -556,7 +556,7 @@ const download = (name, text, type) => {
 $("importBtn").onclick = () => {
   openSheet(`<form class="form" id="imp"><h2>Import list</h2>
     <p class="note">Upload a spreadsheet (Excel, Google Sheets, CSV), paste a Google Sheets link, or paste plain titles one per line. Titles you already have are skipped.</p>
-    <p class="note">Spreadsheets need a <b>Title</b> column. Optional columns: List (Watched, Caught up, Watching, Want to watch, Recommended), Dub, Release status, Platform, Season 1, Season 2…, ${CATS.map(c => c[1]).join(", ")}, Notes. Separate tabs named Watched, Watching and so on work too. <button class="linkbtn" type="button" id="itpl">Download a template</button></p>
+    <p class="note">Spreadsheets need a <b>Title</b> column. Optional columns: List (Watched, On standby, Watching, Want to watch, Recommended), Dub, Release status, Platform, Season 1, Season 2…, ${CATS.map(c => c[1]).join(", ")}, Notes. Separate tabs named Watched, Watching and so on work too. <button class="linkbtn" type="button" id="itpl">Download a template</button></p>
     <label>Anything without a list goes in<select id="il">${LISTS.map(([k,n]) => `<option value="${k}">${n}</option>`).join("")}</select></label>
     <label>File<input type="file" id="ifile" accept=".xlsx,.xls,.xlsm,.ods,.csv,.tsv,.json,.txt,application/json,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
     <label>Or paste titles, JSON, or a Google Sheets link<textarea id="itext" rows="6" placeholder='https://docs.google.com/spreadsheets/d/…&#10;or&#10;Frieren: Beyond Journey&apos;s End&#10;Spy x Family'></textarea></label>
