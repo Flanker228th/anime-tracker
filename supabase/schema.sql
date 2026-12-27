@@ -5,7 +5,7 @@ create table if not exists public.shows (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   title text not null,
-  list text not null default 'watched' check (list in ('watched','watching','want','rec')),
+  list text not null default 'watched' check (list in ('watched','caughtup','watching','want','rec')),
   dub text not null default 'unknown' check (dub in ('yes','partial','no','unknown')),
   status text not null default 'completed' check (status in ('completed','ongoing','announced','nonews')),
   platform text default '',

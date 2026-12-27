@@ -20,10 +20,11 @@ While `config.js` is empty the site runs in preview mode and saves to the browse
 - `config.js`: Supabase URL and anon key
 - `news.json`: the shared news feed. Each item is `{date, title, body, link, shows: [titles], general}`. The News tab tags each item by which of the signed-in person's lists its shows are on.
 - `supabase/schema.sql`: database setup
+- `supabase/caught-up.sql`: run once on a database made before the Caught up list existed
 
 ## Import format
 
-**Import list** also takes spreadsheets: Excel (.xlsx/.xls), CSV, an .ods file, or a Google Sheets link shared as "Anyone with the link". It needs a Title column; List, Dub, Release status, Platform, Season 1/2/…, the category scores (Fan service, Romance, …) and Notes are optional, and tabs named Watched / Watching / Want to watch / Recommended set the list. Spreadsheets are read in the browser with SheetJS (xlsx 0.18.5 from jsdelivr, loaded only when needed). There's a **Download a template** link in the import panel.
+**Import list** also takes spreadsheets: Excel (.xlsx/.xls), CSV, an .ods file, or a Google Sheets link shared as "Anyone with the link". It needs a Title column; List, Dub, Release status, Platform, Season 1/2/…, the category scores (Fan service, Romance, …) and Notes are optional, and tabs named Watched / Caught up / Watching / Want to watch / Recommended set the list. Spreadsheets are read in the browser with SheetJS (xlsx 0.18.5 from jsdelivr, loaded only when needed). There's a **Download a template** link in the import panel.
 
 It also accepts plain titles (one per line) or a JSON array of shows:
 
@@ -33,4 +34,4 @@ It also accepts plain titles (one per line) or a JSON array of shows:
   "seasons": [{"name": "Season 1", "rating": 10}], "reason": "", "notes": ""}]
 ```
 
-`list` is `watched`, `watching`, `want` or `rec`. `dub` is `yes`, `partial`, `no` or `unknown`. `status` is `completed`, `ongoing`, `announced` or `nonews`.
+`list` is `watched`, `caughtup`, `watching`, `want` or `rec`. `dub` is `yes`, `partial`, `no` or `unknown`. `status` is `completed`, `ongoing`, `announced` or `nonews`.
