@@ -19,6 +19,7 @@ While `config.js` is empty the site runs in preview mode and saves to the browse
 - `tracker.css`, `app.js`: the tracker itself
 - `config.js`: Supabase URL and anon key
 - `news.json`: the shared news feed. Each item is `{date, title, body, link, shows: [titles], general}`. The News tab tags each item by which of the signed-in person's lists its shows are on.
+- Netflix tab: shows from every list that say Netflix under Where, or that AniList links to on Netflix. The browser looks titles up when the tab is opened and remembers the answers for 14 days.
 - `supabase/schema.sql`: database setup
 
 ## Import format

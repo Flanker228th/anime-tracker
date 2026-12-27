@@ -7,7 +7,7 @@ const CATS = [["fanservice","Fan service"],["romance","Romance"],["comedy","Come
 const STATUS = {completed:"Completed",ongoing:"Ongoing",announced:"New season announced",nonews:"No news of more"};
 const DUB = {yes:"Dubbed",partial:"Partly dubbed",no:"Sub only",unknown:"Dub unknown"};
 const NEWSF = [["all","All"],["watched","Watched"],["watching","Watching"],["want","My list"],["rec","Recommended"],["general","General"]];
-const TABS = ["watched","watching","want","rec","news"];
+const TABS = ["watched","watching","want","rec","netflix","news"];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -103,9 +103,10 @@ function renderHeader() {
   $("counts").innerHTML = LISTS.map(([k]) => `<div class="stat"><strong>${c[k]}</strong><span class="label">${short[k]}</span></div>`).join("");
   const tot = shows.length || 1, col = { watched:"#e2333b", watching:"#9aa8ff", want:"#e8b04b", rec:"#8e8e93" };
   $("shelfbar").innerHTML = shows.length ? LISTS.map(([k]) => `<i style="width:${c[k] / tot * 100}%;background:${col[k]}"></i>`).join("") : "";
-  $("tabs").innerHTML = [...LISTS.map(([k,n]) => [k, n, c[k]]), ["news","News",news.length]].map(([k,n,x]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${n}<small>${x}</small></button>`).join("");
+  $("tabs").innerHTML = [...LISTS.map(([k,n]) => [k, n, c[k]]), ["netflix","Netflix",netflixShows().length], ["news","News",news.length]].map(([k,n,x]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${n}<small>${x}</small></button>`).join("");
 }
 
+const siteClass = x => /crunchy/i.test(x) ? " cr" : /hidive/i.test(x) ? " hd" : /netflix/i.test(x) ? " nf" : "";
 function card(s) {
   const sc = s.scores || {}, r = avgRating(s), seasons = s.seasons || [];
   const rows = CATS.filter(([k]) => typeof sc[k] === "number").map(([k,n]) => `<span>${n}</span><span class="bar"><i style="width:${sc[k] * 10}%"></i></span><b>${sc[k]}</b>`).join("");
@@ -114,17 +115,19 @@ function card(s) {
   const srows = seasons.map((x,i) => `<div class="srow"><span>${esc(x.name)}</span><select data-season="${i}" data-id="${esc(s.id)}" aria-label="Rate ${esc(x.name)}">${opts(x.rating)}</select></div>`).join("");
   const move = LISTS.filter(([k]) => k !== s.list && k !== "rec").map(([k,n]) => `<option value="${k}">${n}</option>`).join("");
   const rated = seasons.filter(x => typeof x.rating === "number").length;
+  const nf = tab === "netflix", listName = (LISTS.find(l => l[0] === s.list) || [])[1];
   const hint = [rows ? "Stats" : "", seasons.length ? `${seasons.length} season${seasons.length === 1 ? "" : "s"}` : "", s.notes || s.reason ? "Notes" : ""].filter(Boolean).join(" · ") || "Edit";
   return `<article class="card" data-list="${esc(s.list)}">
     <div class="chead"><h3>${esc(s.title)}</h3>${r !== null ? `<span class="rank" title="My average, ${rated} season${rated === 1 ? "" : "s"} rated">${r.toFixed(1)}</span>` : ""}</div>
-    <div class="badges"><span class="badge dub">${DUB[s.dub] || DUB.unknown}</span><span class="badge st-${esc(s.status)}">${STATUS[s.status] || "Status unknown"}</span>${s.platform ? `<span class="badge${/crunchy/i.test(s.platform) ? " cr" : /hidive/i.test(s.platform) ? " hd" : ""}">${esc(s.platform)}</span>` : ""}</div>
+    <div class="badges">${nf ? `<span class="badge">${esc(listName)}</span>` : ""}<span class="badge dub">${DUB[s.dub] || DUB.unknown}</span><span class="badge st-${esc(s.status)}">${STATUS[s.status] || "Status unknown"}</span>${s.platform ? `<span class="badge${siteClass(s.platform)}">${esc(s.platform)}</span>` : ""}</div>
     <details class="more"${statsOpen ? " open" : ""}><summary>${esc(hint)}</summary>
       ${s.reason ? `<p class="reason">${esc(s.reason)}</p>` : ""}
       ${rows ? `<details class="sub" open><summary>Stats${top ? ` <span class="top">${top}</span>` : ""}</summary><div class="scores">${rows}</div></details>` : ""}
       ${seasons.length ? `<details class="sub seasons"${s.list === "watching" ? " open" : ""}><summary>Seasons (${seasons.length})${r !== null ? ` · ${rated} rated` : ""}</summary>${srows}</details>` : ""}
       ${s.notes ? `<p class="note">${esc(s.notes)}</p>` : ""}
-      <div class="cardfoot"><button class="btn ghost" data-edit="${esc(s.id)}">Edit</button><select data-move="${esc(s.id)}" aria-label="Move to list"><option value="">Move to…</option>${move}</select></div>
+      <div class="cardfoot"><button class="btn ghost" data-edit="${esc(s.id)}">Edit</button><select data-move="${esc(s.id)}" aria-label="Move to list"><option value="">Move to…</option>${move}</select>${nf && !saysNetflix(s) ? `<button class="btn ghost" data-nfhide="${esc(s.id)}">Not on my Netflix</button>` : ""}</div>
     </details>
+    ${nf ? `<a class="nflink" href="${esc(netflixUrl(s))}" target="_blank" rel="noopener">Open on Netflix</a>` : ""}
   </article>`;
 }
 
@@ -137,10 +140,12 @@ const EMPTY = {
 
 function renderShows() {
   const q = norm($("q").value), srt = $("sort").value, fd = $("fdub").value, fs = $("fstatus").value;
-  const list = shows.filter(s => s.list === tab && (!q || norm(s.title).includes(q)) && (!fd || s.dub === fd) && (!fs || s.status === fs));
+  const pool = tab === "netflix" ? netflixShows() : shows.filter(s => s.list === tab);
+  const list = pool.filter(s => (!q || norm(s.title).includes(q)) && (!fd || s.dub === fd) && (!fs || s.status === fs));
   const key = s => srt === "title" ? norm(s.title) : srt === "mine" ? -(avgRating(s) ?? -1) : srt === "updated" ? -Date.parse(s.updated_at || 0) : -((s.scores || {})[srt] ?? -1);
   list.sort((a,b) => { const x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : 0; });
   if (tab === "rec") { renderRecs(list); return; }
+  if (tab === "netflix") { renderNetflix(list, pool.length); return; }
   if (!list.length) {
     const msg = shows.some(s => s.list === tab) ? ["Nothing matches", "Try clearing the search or filters."] : EMPTY[tab];
     $("grid").innerHTML = `<div class="empty"><h2>${msg[0]}</h2><p>${msg[1]}</p></div>`;
@@ -276,7 +281,7 @@ function recCard(m) {
   const st = ALSTATUS[m.status] || ["", ""];
   return `<article class="card" data-list="rec">
     <div class="chead"><h3>${esc(recTitle(m))}</h3>${m.averageScore ? `<span class="rank" title="AniList average score">${(m.averageScore / 10).toFixed(1)}</span>` : ""}</div>
-    <div class="badges">${st[1] ? `<span class="badge st-${st[0]}">${st[1]}</span>` : ""}${FORMAT[m.format] ? `<span class="badge">${FORMAT[m.format]}${m.episodes ? ` · ${m.episodes} ep` : ""}</span>` : ""}${sites.map(x => `<span class="badge${/crunchy/i.test(x) ? " cr" : /hidive/i.test(x) ? " hd" : ""}">${esc(x)}</span>`).join("")}</div>
+    <div class="badges">${st[1] ? `<span class="badge st-${st[0]}">${st[1]}</span>` : ""}${FORMAT[m.format] ? `<span class="badge">${FORMAT[m.format]}${m.episodes ? ` · ${m.episodes} ep` : ""}</span>` : ""}${sites.map(x => `<span class="badge${siteClass(x)}">${esc(x)}</span>`).join("")}</div>
     <p class="because">Because you watched ${m.because.slice(0, 3).map(t => `<b>${esc(t)}</b>`).join(", ")}${m.because.length > 3 ? ` and ${m.because.length - 3} more` : ""}</p>
     <details class="more"><summary>${esc((m.genres || []).slice(0, 4).join(" · ") || "More")}</summary>
       <div class="cardfoot"><button class="btn" data-recadd="${m.id}">Add to Want to watch</button><button class="btn ghost" data-rechide="${m.id}">Not for me</button>${/^https:\/\//.test(m.siteUrl || "") ? `<a class="linkbtn" href="${esc(m.siteUrl)}" target="_blank" rel="noopener">AniList</a>` : ""}</div>
@@ -309,12 +314,72 @@ $("grid").addEventListener("click", async e => {
   }
 });
 
+/* ---------- Netflix tab: shows from every list that AniList links to on Netflix, or that say Netflix under Where ---------- */
+const NF_KEY = "at-netflix-v1", NF_HIDE = "at-netflix-hidden", NF_DAYS = 14;
+let nfCache = ls.get(NF_KEY, {}), nfBusy = false, nfErr = "", nfRun = 0; // nfCache: normalized title -> { url, at }; url is "" when it isn't there
+const saysNetflix = s => /netflix/i.test(s.platform || "");
+const netflixUrl = s => nfCache[norm(s.title)]?.url || "https://www.netflix.com/search?q=" + encodeURIComponent(s.title);
+function netflixShows() {
+  const hid = new Set(ls.get(NF_HIDE, []));
+  return shows.filter(s => saysNetflix(s) || (nfCache[norm(s.title)]?.url && !hid.has(norm(s.title))));
+}
+const isNetflixUrl = u => { try { const x = new URL(u); return x.protocol === "https:" && /(^|\.)netflix\.com$/.test(x.hostname); } catch { return false; } };
+const netflixDue = () => [...new Map(shows.filter(s => norm(s.title)).map(s => [norm(s.title), s.title])).entries()]
+  .filter(([k]) => !nfCache[k] || Date.now() - nfCache[k].at > NF_DAYS * 86400000);
+async function loadNetflix() {
+  if (nfBusy) return;
+  const due = netflixDue();
+  if (!due.length) return;
+  const run = nfRun;
+  nfBusy = true; nfErr = "";
+  try {
+    for (let i = 0; i < due.length && run === nfRun; i += 10) {
+      if (tab === "netflix") renderShows();
+      const part = due.slice(i, i + 10);
+      const query = `query(${part.map((_, j) => `$s${j}:String`).join(",")}){${part.map((_, j) => `m${j}:Media(search:$s${j},type:ANIME,sort:SEARCH_MATCH){externalLinks{site url}}`).join(" ")}}`;
+      const r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query, variables: Object.fromEntries(part.map(([, t], j) => [`s${j}`, t])) }) });
+      if (r.status === 429) throw new Error("AniList is busy, try again in a minute");
+      // A title AniList doesn't know turns the whole answer into a 404, but the other titles still come back in data.
+      const data = (await r.json().catch(() => null))?.data;
+      if (!data) throw new Error("AniList error " + r.status);
+      part.forEach(([k], j) => { nfCache[k] = { url: (data[`m${j}`]?.externalLinks || []).map(l => l.url).find(isNetflixUrl) || "", at: Date.now() }; });
+      ls.set(NF_KEY, nfCache);
+      renderHeader();
+      if (i + 10 < due.length) await new Promise(ok => setTimeout(ok, 2100)); // AniList allows about 30 requests a minute
+    }
+  } catch (e) { nfErr = e.message || String(e); }
+  nfBusy = false;
+  if (!$("appView").hidden) { renderHeader(); if (tab === "netflix") { renderShows(); if (run !== nfRun) loadNetflix(); } }
+}
+function renderNetflix(list, total) {
+  const left = netflixDue().length;
+  const progress = nfBusy ? `Checking your shows, ${left} to go…` : nfErr ? `Couldn't finish checking: ${esc(nfErr)}. <button class="linkbtn" data-nfretry>Try again</button>` : "";
+  const note = shows.length ? `<p class="recnote"><b>On Netflix, from all your lists.</b> Netflix's catalog changes by country, so a show here may be missing in yours. If one is missing from this tab, edit it and put Netflix under Where. ${progress}</p>` : "";
+  const msg = total ? ["Nothing matches", "Try clearing the search or filters."]
+    : !shows.length ? ["Nothing here yet", "Add shows to your lists and the ones on Netflix show up here."]
+    : nfBusy ? ["Checking Netflix…", "Shows appear here as they're found."]
+    : nfErr ? ["Couldn't check Netflix", "Use Try again above in a minute."]
+    : ["None of your shows are on Netflix", "Edit a show and put Netflix under Where to add it here."];
+  // Results arrive while the person may be reading, so cards they opened stay open.
+  const opened = new Set([...$("grid").querySelectorAll("details.more[open] [data-edit]")].map(b => b.dataset.edit));
+  $("grid").innerHTML = note + (list.length ? list.map(s => card(s)).join("") : `<div class="empty"><h2>${msg[0]}</h2><p>${msg[1]}</p></div>`);
+  $("grid").querySelectorAll("[data-edit]").forEach(b => { if (opened.has(b.dataset.edit)) b.closest("details.more").open = true; });
+}
+$("grid").addEventListener("click", e => {
+  if (e.target.closest("[data-nfretry]")) { loadNetflix(); return; }
+  const hide = e.target.closest("[data-nfhide]"); if (!hide) return;
+  const s = shows.find(x => x.id === hide.dataset.nfhide); if (!s) return;
+  ls.set(NF_HIDE, [...new Set([...ls.get(NF_HIDE, []), norm(s.title)])]);
+  render(); say(`Hid ${s.title} from the Netflix tab. It's still on your list.`);
+});
+
 /* per-tab heading; art: [file, width, height] once Flanker picks a pinup for that tab */
 const TAB_HEADS = {
   watched:  { n: "02", kick: "Finished", title: "Watched", sub: "Every show you've finished, with your ratings and dub notes", art: ["yor-2.webp", 720, 740] },
   watching: { n: "03", kick: "In progress", title: "Watching", sub: "What you're in the middle of right now", art: ["frieren-2.webp", 720, 740] },
   want:     { n: "04", kick: "Up next", title: "Want to watch", sub: "Your backlog, ready when you are", art: ["power.webp", 720, 740] },
   rec:      { n: "05", kick: "Picked for you", title: "Recommended", sub: "Shows the site thinks you'll like, based on what you watch", art: ["reze.webp", 720, 740] },
+  netflix:  { n: "06", kick: "Streaming", title: "On Netflix", sub: "Shows from your lists you can stream on Netflix" },
 };
 function renderTabHead() {
   const h = TAB_HEADS[tab]; if (!h) return;
@@ -331,6 +396,7 @@ function render() {
   $("showView").hidden = tab === "news";
   $("newsView").hidden = tab !== "news";
   tab === "news" ? renderNews() : renderShows();
+  if (tab === "netflix" && !nfErr) loadNetflix();
 }
 
 /* ---------- events ---------- */
@@ -371,7 +437,7 @@ $("sheet").addEventListener("click", e => { if (e.target === $("sheet")) closeSh
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
 
 function openForm(s) {
-  const d = s || { title:"", list: tab === "news" ? "watched" : tab, dub:"unknown", status:"completed", scores:{}, seasons:[{ name:"Season 1", rating:null }], platform:"", notes:"", reason:"" };
+  const d = s || { title:"", list: tab === "news" ? "watched" : tab === "netflix" ? "want" : tab, dub:"unknown", status:"completed", scores:{}, seasons:[{ name:"Season 1", rating:null }], platform: tab === "netflix" ? "Netflix" : "", notes:"", reason:"" };
   const opt = (obj, v) => Object.entries(obj).map(([k,n]) => `<option value="${k}"${v === k ? " selected" : ""}>${n}</option>`).join("");
   openSheet(`<form class="form" id="f"><h2>${s ? "Edit show" : "Add a show"}</h2>
     <label>Title<input id="ft" required value="${esc(d.title)}"></label>
@@ -379,7 +445,7 @@ function openForm(s) {
       <label>List<select id="fl">${opt(Object.fromEntries(LISTS), d.list)}</select></label>
       <label>Dub<select id="fd">${opt(DUB, d.dub)}</select></label>
       <label>Status<select id="fs">${opt(STATUS, d.status)}</select></label>
-      <label>Where<input id="fp" value="${esc(d.platform)}" placeholder="Crunchyroll, HIDIVE…"></label>
+      <label>Where<input id="fp" value="${esc(d.platform)}" placeholder="Crunchyroll, HIDIVE, Netflix…"></label>
     </div>
     <div><b style="font-size:14px">Category scores (0 to 10)</b><div class="sliders">${CATS.map(([k,n]) => { const v = typeof d.scores?.[k] === "number" ? d.scores[k] : 0; return `<label class="sl"><span>${n}</span><input type="range" min="0" max="10" step="1" value="${v}" data-cat="${k}"><output>${v}</output></label>`; }).join("")}</div></div>
     <div><b style="font-size:14px">Seasons</b><div class="seasonedit" id="se">${(d.seasons || []).map(seasonRow).join("")}</div><button type="button" class="btn ghost" id="sadd" style="margin-top:6px">Add season</button></div>
@@ -653,7 +719,7 @@ if (!sb) {
     if (uid === current) return;
     current = uid;
     if (session) enterApp(session.user.email);
-    else { shows = []; $("appView").hidden = true; $("authView").hidden = false; ctas(false); }
+    else { shows = []; nfRun++; $("appView").hidden = true; $("authView").hidden = false; ctas(false); }
   });
 }
 })();
