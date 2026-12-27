@@ -101,6 +101,8 @@ nav.links a{white-space:nowrap}
 .chead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .card h3{font-size:1.25rem;line-height:1.05}
 .rank{font:800 1.5rem/1 var(--display);color:#e8b04b;flex:none}
+.chead h3{flex:1}
+.place{font:800 1rem/1 var(--display);color:#fff;background:#e2333b;border-radius:6px;padding:4px 7px;flex:none;align-self:center}
 .card details summary{cursor:pointer;font:500 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg);padding:4px 0;list-style-position:inside}
 details.more{border-top:1px solid var(--line);padding-top:4px}
 details.more>summary{color:var(--muted)}
