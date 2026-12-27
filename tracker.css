@@ -166,7 +166,8 @@ footer .cols{grid-template-columns:2fr 1fr 1fr 1fr auto}
 .emblem-pin.popup .pop-l{right:47%}
 .emblem-pin.popup .pop-r{left:49%}
 @media(max-width:700px){.emblem-pin.popup .pop-l{left:auto;right:45%}.emblem-pin.popup .pop-r{right:auto;left:50%}}
-/* Netflix tab */
-.badge.nf{color:#ff4a52;border-color:#e50914}
-.nflink{align-self:start;color:var(--accent);font:500 .75rem var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:8px 0}
-.nflink:hover{color:var(--fg)}
+/* Netflix label, and the streaming service buttons in the show form */
+.badge.nf{color:#ff3b45;border-color:#e50914}
+.chip.cr[aria-pressed=true]{background:none;border-color:#f47521;color:#f47521}
+.chip.hd[aria-pressed=true]{background:none;border-color:#00aeef;color:#00aeef}
+.chip.nf[aria-pressed=true]{background:none;border-color:#e50914;color:#ff3b45}

@@ -46,7 +46,7 @@ nav = re.sub(r'<nav class="links" aria-label="Main">.*?</nav>', '''<nav class="l
     </nav>''', nav, flags=re.S)
 nav = re.sub(r'<span class="nav-ctas">.*?</span>\s*\n', '<span class="nav-ctas"><button class="btn ghost acct-btn" type="button" id="signOutNav" hidden>Sign out</button><a class="btn" href="#tracker" id="navCta" data-wipe="The Watch Log">Open my log</a></span>\n', nav, flags=re.S)
 nav = re.sub(r'<nav class="mnav-list" aria-label="Mobile">.*?</nav>', '''<nav class="mnav-list" aria-label="Mobile">
-      <a href="#creed">The code</a><a href="#tracker" data-go="watched">Watched</a><a href="#tracker" data-go="watching">Watching</a><a href="#tracker" data-go="want">Want to watch</a><a href="#tracker" data-go="rec">Recommended</a><a href="#tracker" data-go="netflix">Netflix</a><a href="#tracker" data-go="news">News</a>
+      <a href="#creed">The code</a><a href="#tracker" data-go="watched">Watched</a><a href="#tracker" data-go="watching">Watching</a><a href="#tracker" data-go="want">Want to watch</a><a href="#tracker" data-go="rec">Recommended</a><a href="#tracker" data-go="news">News</a>
     </nav>''', nav, flags=re.S)
 nav = re.sub(r'<div class="mnav-sub">.*?</div>', '''<div class="mnav-sub">
       <p class="label">228th</p>
@@ -65,7 +65,7 @@ footer = between('<footer>', '</footer>') + '</footer>'
 footer = re.sub(r'<div class="cols">.*?</div>\s*<div class="bigword"', '''<div class="cols">
       <div><a class="brand" href="#top">228TH ANIME TRACKER</a><p class="motto">Every season gets a verdict.</p></div>
       <div><span class="label">Your log</span><ul><li><a href="#creed">The code</a></li><li><a href="#tracker" data-go="watched">Watched</a></li><li><a href="#tracker" data-go="watching">Watching</a></li></ul></div>
-      <div><span class="label">Intel</span><ul><li><a href="#tracker" data-go="want">Want to watch</a></li><li><a href="#tracker" data-go="rec">Recommended</a></li><li><a href="#tracker" data-go="netflix">Netflix</a></li><li><a href="#tracker" data-go="news">News</a></li></ul></div>
+      <div><span class="label">Intel</span><ul><li><a href="#tracker" data-go="want">Want to watch</a></li><li><a href="#tracker" data-go="rec">Recommended</a></li><li><a href="#tracker" data-go="news">News</a></li></ul></div>
       <div><span class="label">228th</span><ul><li><a href="https://228thblackskulls.github.io/">Main site</a></li><li><a href="https://discord.gg/2bXwURsNsE" target="_blank" rel="noopener">Discord</a></li></ul></div>
       <div class="foot-art"><img src="images/roster/twilek-kneel-cut.webp" alt="" width="580" height="1000" loading="lazy"></div>
     </div>
@@ -225,7 +225,7 @@ page = f'''<!doctype html>
         </div>
         <div id="newsView" hidden>
           <div class="newswrap hasart"><img class="news-art round" src="images/roster/aqua.webp" alt="" width="720" height="740" loading="lazy"><div class="head newshead">
-            <p class="label"><b>07</b> &nbsp;/&nbsp; Intel</p>
+            <p class="label"><b>06</b> &nbsp;/&nbsp; Intel</p>
             <h2>The news</h2>
             <p class="label">New seasons, airing dates and dub news for the shows on your lists</p>
           </div></div>
