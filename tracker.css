@@ -30,7 +30,7 @@ select:focus{outline:none;border-color:var(--accent)}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;padding-bottom:28px}
 .card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent-deep);border-radius:2px;padding:18px;display:flex;flex-direction:column;gap:12px}
-.card[data-list=watching]{border-top-color:#9aa8ff}.card[data-list=want]{border-top-color:#e8b04b}.card[data-list=rec]{border-top-color:var(--muted)}
+.card[data-list=caughtup]{border-top-color:#4fc3a1}.card[data-list=watching]{border-top-color:#9aa8ff}.card[data-list=want]{border-top-color:#e8b04b}.card[data-list=rec]{border-top-color:var(--muted)}
 .card h3{font-size:1.65rem;line-height:1;font-weight:800}
 .badges{display:flex;flex-wrap:wrap;gap:6px}
 .badge{font:500 .68rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:.25em .6em;border:1px solid var(--line);border-radius:2px;color:var(--soft);white-space:nowrap}
@@ -101,6 +101,8 @@ nav.links a{white-space:nowrap}
 .chead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .card h3{font-size:1.25rem;line-height:1.05}
 .rank{font:800 1.5rem/1 var(--display);color:#e8b04b;flex:none}
+.chead h3{flex:1}
+.place{font:800 1rem/1 var(--display);color:#fff;background:#e2333b;border-radius:6px;padding:4px 7px;flex:none;align-self:center}
 .card details summary{cursor:pointer;font:500 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg);padding:4px 0;list-style-position:inside}
 details.more{border-top:1px solid var(--line);padding-top:4px}
 details.more>summary{color:var(--muted)}
@@ -166,3 +168,11 @@ footer .cols{grid-template-columns:2fr 1fr 1fr 1fr auto}
 .emblem-pin.popup .pop-l{right:47%}
 .emblem-pin.popup .pop-r{left:49%}
 @media(max-width:700px){.emblem-pin.popup .pop-l{left:auto;right:45%}.emblem-pin.popup .pop-r{right:auto;left:50%}}
+/* Netflix label, and the streaming service buttons in the show form */
+.badge.nf{color:#ff3b45;border-color:#e50914}
+.chip.cr[aria-pressed=true]{background:none;border-color:#f47521;color:#f47521}
+.chip.hd[aria-pressed=true]{background:none;border-color:#00aeef;color:#00aeef}
+.chip.nf[aria-pressed=true]{background:none;border-color:#e50914;color:#ff3b45}
+/* five lists in the stats strip */
+.stats .wrap{grid-template-columns:repeat(5,1fr)}
+@media(max-width:700px){.stats .wrap{grid-template-columns:1fr 1fr}.stats .stat:nth-child(5){grid-column:1/-1;border-left:0;padding-left:0}}
